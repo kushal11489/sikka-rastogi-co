@@ -1,0 +1,74 @@
+---
+import Icon from "./Icon.astro";
+import { firm } from "../data/site";
+
+const trustPills = [
+  "ICAI Registered Chartered Accountants",
+  "Income Tax & GST Practitioners",
+  "Company Law Compliance",
+];
+---
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#0b2545]/[0.04] to-transparent"></div>
+  <div class="pointer-events-none absolute -top-24 right-[-10%] -z-10 h-96 w-96 rounded-full bg-accent/10 blur-3xl"></div>
+
+  <div class="section container grid items-center gap-10 md:grid-cols-2">
+    <div>
+      <div class="eyebrow">
+        <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+        {firm.tagline} &middot; Gurugram
+      </div>
+      <h1 class="h1 mb-4">Trusted financial guidance, <span class="text-accent">done right.</span></h1>
+      <p class="lead mb-6 max-w-xl">
+        {firm.name} is a Gurugram-based Chartered Accountancy firm helping individuals and
+        businesses with audit, taxation, GST, company compliance and financial advisory —
+        led by partners CA Vaishali Sikka Mahajan and CA Kopal Rastogi.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="/contact" class="btn btn-primary">Book a consultation</a>
+        <a href="/services" class="btn btn-outline">Explore our services</a>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-2">
+        {trustPills.map((t) => (
+          <span class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600">{t}</span>
+        ))}
+      </div>
+
+      <p class="mt-6 flex items-center gap-2 text-sm text-slate-500">
+        <Icon name="map-pin" class="h-4 w-4 text-accent" />
+        {firm.addressLine2}
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="text-lg font-semibold">Why clients choose us</h2>
+      <ul class="mt-4 space-y-4 text-slate-700">
+        <li class="flex gap-3">
+          <span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+            <Icon name="check" class="h-3.5 w-3.5" />
+          </span>
+          Partner-led attention on every engagement
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+            <Icon name="check" class="h-3.5 w-3.5" />
+          </span>
+          Full-service CA firm — one team for audit, tax, GST and compliance
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+            <Icon name="check" class="h-3.5 w-3.5" />
+          </span>
+          Clear, jargon-free communication
+        </li>
+        <li class="flex gap-3">
+          <span class="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+            <Icon name="check" class="h-3.5 w-3.5" />
+          </span>
+          Timely filings, proactive deadline reminders
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>

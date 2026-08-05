@@ -1,0 +1,57 @@
+---
+import { firm } from "../data/site";
+
+const {
+  heading = "Get in touch",
+  sub = "Tell us a bit about your requirement and we'll get back within one business day.",
+} = Astro.props;
+---
+<section id="contact" class="section bg-white">
+  <div class="container grid gap-8 md:grid-cols-2">
+    <div>
+      <h2 class="h2 mb-3">{heading}</h2>
+      <p class="text-slate-700">{sub}</p>
+
+      <ul class="mt-6 space-y-2 text-sm text-slate-700">
+        <li>&bull; Email: <a href={`mailto:${firm.email}`}>{firm.email}</a></li>
+        <li>&bull; Phone: <a href={`tel:${firm.phoneHref}`}>{firm.phone}</a></li>
+        <li>&bull; WhatsApp: <a href={firm.whatsapp}>Chat with us</a></li>
+        <li>&bull; {firm.addressLine1}, {firm.addressLine2}</li>
+      </ul>
+
+      <div class="mt-6 overflow-hidden rounded-2xl shadow-card">
+        <iframe
+          title="Office location map"
+          src={firm.mapsEmbedSrc}
+          class="h-64 w-full border-0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </div>
+
+    <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" class="card space-y-3">
+      <input class="input" name="name" placeholder="Name" required />
+      <input class="input" type="email" name="email" placeholder="Email" required />
+      <input class="input" name="phone" placeholder="Phone" />
+      <select class="input" name="service_interest">
+        <option value="">Which service are you enquiring about?</option>
+        <option>Audit &amp; Assurance</option>
+        <option>Income Tax</option>
+        <option>GST</option>
+        <option>Company / LLP Registration</option>
+        <option>Accounting &amp; Bookkeeping</option>
+        <option>Payroll</option>
+        <option>NRI Taxation</option>
+        <option>Business Advisory</option>
+        <option>Other</option>
+      </select>
+      <textarea class="input" name="message" placeholder="Tell us briefly about your requirement" rows="4"></textarea>
+      <input type="text" name="company" class="hidden" tabindex="-1" autocomplete="off" />
+      <button class="btn btn-primary" type="submit">Send enquiry</button>
+      <p class="text-xs opacity-70">
+        By submitting, you consent to be contacted about your enquiry. We do not sell personal data.
+      </p>
+    </form>
+  </div>
+</section>

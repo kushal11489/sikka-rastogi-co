@@ -1,0 +1,14 @@
+---
+import type { Partner } from "../data/site";
+
+const { partner } = Astro.props as { partner: Partner };
+---
+<div class="card card-hover h-full">
+  <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-navy to-[#173a63] text-lg font-semibold text-white ring-4 ring-accent/10">
+    {partner.initials}
+  </div>
+  <h3 class="text-xl font-semibold">{partner.name}</h3>
+  <p class="text-sm font-medium text-accent">{partner.role}</p>
+  <p class="mt-1 text-sm text-slate-500">{partner.credential}</p>
+  <p class="mt-3 text-slate-700">{partner.bio}</p>
+</div>

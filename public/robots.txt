@@ -1,0 +1,7 @@
+# Everything on this site is public and indexable — including by AI
+# crawlers (GPTBot, ChatGPT-User, ClaudeBot, Google-Extended,
+# PerplexityBot, CCBot, etc). No user-agent is blocked.
+User-agent: *
+Allow: /
+
+Sitemap: https://www.sikkarastogicompany.com/sitemap-index.xml

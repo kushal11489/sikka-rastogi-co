@@ -1,0 +1,70 @@
+---
+import { firm } from "../data/site";
+
+const navItems = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/team", label: "Team" },
+  { href: "/insights", label: "Insights" },
+];
+
+const currentPath = new URL(Astro.request.url).pathname.replace(/\/+$/, "") || "/";
+---
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70">
+  <div class="container mx-auto flex items-center justify-between py-4">
+    <a href="/" class="flex items-center gap-3 no-underline">
+      <img src="/logo.svg" alt={`${firm.name} logo`} class="h-10 w-10 rounded-lg" />
+      <span class="leading-tight">
+        <span class="block font-serif font-semibold text-navy">{firm.shortName}</span>
+        <span class="block text-xs text-slate-600">{firm.tagline}</span>
+      </span>
+    </a>
+
+    <nav class="hidden gap-5 lg:flex lg:items-center">
+      {navItems.map((item) => {
+        const isActive = currentPath === item.href.replace(/\/+$/, "") || (item.href === "/" && currentPath === "/");
+        return (
+          <a
+            href={item.href}
+            class:list={["no-underline text-sm font-medium", isActive ? "text-accent" : "text-navy hover:text-accent"]}
+            aria-current={isActive ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+      <a href="/contact" class="btn btn-primary no-underline text-sm">Book a consultation</a>
+    </nav>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      class="inline-flex items-center justify-center rounded-lg p-2 lg:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Toggle menu"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </div>
+
+  <nav id="mobile-menu" class="hidden flex-col gap-1 border-t border-slate-200 bg-white px-4 pb-4 lg:hidden">
+    {navItems.map((item) => (
+      <a href={item.href} class="block rounded-lg px-2 py-2 no-underline text-navy hover:bg-slate-50">{item.label}</a>
+    ))}
+    <a href="/contact" class="btn btn-primary no-underline mt-2 text-center">Book a consultation</a>
+  </nav>
+</header>
+
+<script>
+  const toggle = document.getElementById("menu-toggle");
+  const menu = document.getElementById("mobile-menu");
+  toggle?.addEventListener("click", () => {
+    const isOpen = menu?.classList.toggle("flex");
+    menu?.classList.toggle("hidden", !isOpen);
+    toggle.setAttribute("aria-expanded", String(!!isOpen));
+  });
+</script>

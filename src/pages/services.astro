@@ -1,0 +1,55 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ServiceCard from "../components/ServiceCard.astro";
+import { firm, services } from "../data/site";
+import { breadcrumbJsonLd } from "../data/schema";
+
+const breadcrumbItems = [{ name: "Home", path: "/" }, { name: "Services", path: "/services" }];
+const jsonLd = breadcrumbJsonLd(Astro.site!, breadcrumbItems);
+---
+<BaseLayout
+  title={`Services | ${firm.name}`}
+  description="Audit & assurance, income tax, GST, company registration, accounting, payroll, NRI taxation and business advisory services from Sikka Rastogi & Company, Gurugram."
+  jsonLd={jsonLd}
+>
+  <Header />
+  <Breadcrumbs items={breadcrumbItems} />
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="badge mb-4">Our Services</div>
+        <h1 class="h1 mb-4">Everything you need from your Chartered Accountant.</h1>
+        <p class="lead max-w-2xl">
+          From day-to-day bookkeeping to statutory audits and complex NRI tax matters, {firm.name}
+          offers the full range of Chartered Accountancy services under one roof.
+        </p>
+      </div>
+    </section>
+
+    <section class="section bg-white">
+      <div class="container">
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
+            <ServiceCard id={s.slug} icon={s.slug} title={s.title} summary={s.summary} points={s.points} />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-2xl font-semibold">Not sure which service you need?</h2>
+            <p class="mt-2 text-slate-700">Tell us about your situation and we'll point you in the right direction.</p>
+          </div>
+          <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Get in touch</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>

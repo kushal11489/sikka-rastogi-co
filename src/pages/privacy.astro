@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { firm } from "../data/site";
+---
+<BaseLayout title={`Privacy Policy | ${firm.name}`} description="How we collect, use and protect your data.">
+  <Header />
+  <section class="section">
+    <div class="container prose max-w-3xl">
+      <h1>Privacy Policy</h1>
+      <p>We collect minimal data to respond to your enquiries. We do not sell personal data. Data may be processed in India by our service providers solely to deliver requested services.</p>
+      <h2>What we collect</h2>
+      <ul>
+        <li>Contact details you submit through our enquiry form (name, email, phone, message)</li>
+        <li>Basic analytics (page views, device type), if analytics is enabled on this site</li>
+      </ul>
+      <h2>Your rights</h2>
+      <p>You can request access, correction or deletion of your data at any time by emailing <a href={`mailto:${firm.email}`}>{firm.email}</a>.</p>
+    </div>
+  </section>
+  <Footer />
+</BaseLayout>

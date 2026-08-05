@@ -1,0 +1,152 @@
+export const firm = {
+  name: "Sikka Rastogi & Company",
+  shortName: "Sikka Rastogi & Co.",
+  tagline: "Chartered Accountants",
+  addressLine1: "[Office No./Building Name]",
+  addressLine2: "Sector 65, Gurugram, Haryana 122005",
+  phone: "+91-XXXXXXXXXX",
+  phoneHref: "+91XXXXXXXXXX",
+  whatsapp: "https://wa.me/91XXXXXXXXXX",
+  email: "info@sikkarastogicompany.com",
+  mapsEmbedSrc:
+    "https://maps.google.com/maps?q=Sector%2065%2C%20Gurugram%2C%20Haryana&t=&z=14&ie=UTF8&iwloc=&output=embed",
+  mapsLink: "https://maps.google.com/?q=Sector+65,+Gurugram,+Haryana",
+  // Approximate coordinates for Sector 65, Gurugram — replace with the
+  // exact office location (e.g. from Google Maps "share pin") once finalised.
+  geo: { latitude: 28.4020, longitude: 77.0930 },
+  // Placeholder hours — confirm actual working days/hours before launch.
+  openingHours: ["Mo-Fr 10:00-18:00", "Sa 10:00-14:00"],
+  // Add real social profile URLs as they're created; remove entries with none.
+  sameAs: [] as string[],
+};
+
+export type Service = {
+  slug: string;
+  title: string;
+  summary: string;
+  points: string[];
+};
+
+export const services: Service[] = [
+  {
+    slug: "audit-assurance",
+    title: "Audit & Assurance",
+    summary:
+      "Statutory, internal and tax audits conducted to ICAI standards, giving management and stakeholders reliable, decision-ready financial information.",
+    points: [
+      "Statutory audit under the Companies Act",
+      "Tax audit under Section 44AB",
+      "Internal & concurrent audit",
+      "Stock, bank & branch audits",
+    ],
+  },
+  {
+    slug: "income-tax",
+    title: "Income Tax Advisory & Filing",
+    summary:
+      "End-to-end direct tax compliance and planning for individuals, professionals and businesses.",
+    points: [
+      "Income tax return filing (individuals, firms, companies)",
+      "Tax planning & advisory",
+      "Assessment, scrutiny & appeal representation",
+      "TDS/TCS compliance & returns",
+    ],
+  },
+  {
+    slug: "gst",
+    title: "GST Compliance & Advisory",
+    summary:
+      "Registration through to return filing, reconciliation and representation — keeping your GST compliance accurate and on schedule.",
+    points: [
+      "GST registration & amendments",
+      "Monthly/quarterly/annual GST returns",
+      "Input tax credit reconciliation",
+      "GST audit & departmental representation",
+    ],
+  },
+  {
+    slug: "company-registration",
+    title: "Company & LLP Incorporation, ROC Compliance",
+    summary:
+      "Structuring and registering the right entity, then keeping it compliant with the Ministry of Corporate Affairs year after year.",
+    points: [
+      "Private limited company & LLP incorporation",
+      "Partnership & proprietorship setup",
+      "Annual ROC filings & compliance calendar",
+      "Director/DIN, share transfer & secretarial support",
+    ],
+  },
+  {
+    slug: "accounting-bookkeeping",
+    title: "Accounting & Bookkeeping",
+    summary:
+      "Accurate, up-to-date books so you always know where your business stands — on-site, remote or fully outsourced.",
+    points: [
+      "Monthly/periodic bookkeeping",
+      "Financial statement preparation",
+      "MIS reporting for management",
+      "Accounting software setup & migration",
+    ],
+  },
+  {
+    slug: "payroll",
+    title: "Payroll & Compliance",
+    summary:
+      "Payroll processing along with the statutory compliance that comes with it, handled accurately and on time, every cycle.",
+    points: [
+      "Monthly payroll processing",
+      "PF, ESI & professional tax compliance",
+      "Form 16 & TDS on salaries",
+      "Labour law compliance support",
+    ],
+  },
+  {
+    slug: "nri-taxation",
+    title: "NRI Taxation & Advisory",
+    summary:
+      "Specialised support for non-resident Indians on tax residency, property transactions and repatriation of funds.",
+    points: [
+      "NRI income tax return filing",
+      "DTAA advisory & tax residency planning",
+      "TDS on property sale (Form 15CA/15CB)",
+      "Repatriation & FEMA compliance support",
+    ],
+  },
+  {
+    slug: "business-advisory",
+    title: "Business Advisory & Financial Planning",
+    summary:
+      "Practical, numbers-led advice to help owners and management plan, fund and grow the business with confidence.",
+    points: [
+      "Business & financial planning",
+      "Project reports & bank loan/CMA data",
+      "Startup & MSME advisory",
+      "Valuation & due diligence support",
+    ],
+  },
+];
+
+export type Partner = {
+  name: string;
+  credential: string;
+  role: string;
+  bio: string;
+  initials: string;
+};
+
+export const partners: Partner[] = [
+  {
+    name: "CA Vaishali Sikka Mahajan",
+    credential: "Chartered Accountant, Member of ICAI",
+    role: "Partner",
+    bio: "Vaishali leads on audit, assurance and direct tax matters at the firm, working closely with businesses and individuals on compliance, planning and financial reporting. [Add detailed profile, years of experience and areas of specialisation.]",
+    initials: "VS",
+  },
+  {
+    name: "CA Kopal Rastogi",
+    credential: "Chartered Accountant, Member of ICAI",
+    role: "Partner",
+    bio: "Kopal leads on GST, corporate compliance and business advisory engagements, helping clients structure, register and run compliant, well-organised businesses. [Add detailed profile, years of experience and areas of specialisation.]",
+    initials: "KR",
+  },
+];

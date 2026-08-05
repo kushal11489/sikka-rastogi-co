@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { firm } from "../data/site";
+---
+<BaseLayout title={`Terms of Use | ${firm.name}`} description="Terms governing the use of this website.">
+  <Header />
+  <section class="section">
+    <div class="container prose max-w-3xl">
+      <h1>Terms of Use</h1>
+      <p>This website provides general information about {firm.name} and does not constitute professional, tax or legal advice. No guarantees are made regarding outcomes for any specific matter — please consult us directly before acting on any information here. By using this site, you agree not to misuse the contact form or attempt to disrupt the website's operation.</p>
+    </div>
+  </section>
+  <Footer />
+</BaseLayout>

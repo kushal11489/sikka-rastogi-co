@@ -1,0 +1,53 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import PartnerCard from "../components/PartnerCard.astro";
+import { firm, partners } from "../data/site";
+import { breadcrumbJsonLd } from "../data/schema";
+
+const breadcrumbItems = [{ name: "Home", path: "/" }, { name: "Our Team", path: "/team" }];
+const jsonLd = breadcrumbJsonLd(Astro.site!, breadcrumbItems);
+---
+<BaseLayout
+  title={`Our Team | ${firm.name}`}
+  description="Meet the partners of Sikka Rastogi & Company — CA Vaishali Sikka Mahajan and CA Kopal Rastogi."
+  jsonLd={jsonLd}
+>
+  <Header />
+  <Breadcrumbs items={breadcrumbItems} />
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="badge mb-4">Our Team</div>
+        <h1 class="h1 mb-4">Meet the partners.</h1>
+        <p class="lead max-w-2xl">
+          {firm.name} is led by two Chartered Accountants, each overseeing their own areas of
+          focus while working together on every client relationship.
+        </p>
+      </div>
+    </section>
+
+    <section class="section bg-white">
+      <div class="container">
+        <div class="grid gap-6 md:grid-cols-2">
+          {partners.map((p) => <PartnerCard partner={p} />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-2xl font-semibold">Want to work with us?</h2>
+            <p class="mt-2 text-slate-700">Get in touch to discuss your requirements with our team.</p>
+          </div>
+          <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Book a consultation</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>

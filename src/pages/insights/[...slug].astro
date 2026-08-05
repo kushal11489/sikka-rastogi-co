@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { firm } from "../../data/site";
+import { breadcrumbJsonLd, articleJsonLd } from "../../data/schema";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const breadcrumbItems = [
+  { name: "Home", path: "/" },
+  { name: "Insights", path: "/insights" },
+  { name: post.data.title, path: `/insights/${post.id}` },
+];
+
+const jsonLd = [
+  breadcrumbJsonLd(Astro.site!, breadcrumbItems),
+  articleJsonLd(Astro.site!, {
+    title: post.data.title,
+    description: post.data.description,
+    slug: post.id,
+    pubDate: post.data.pubDate,
+    updatedDate: post.data.updatedDate,
+  }),
+];
+
+const dateFmt = new Intl.DateTimeFormat("en-IN", { year: "numeric", month: "long", day: "numeric" });
+---
+<BaseLayout
+  title={`${post.data.title} | ${firm.name}`}
+  description={post.data.description}
+  jsonLd={jsonLd}
+>
+  <Header />
+  <Breadcrumbs items={breadcrumbItems} />
+  <main>
+    <article class="section">
+      <div class="container max-w-3xl">
+        <div class="badge mb-4">{post.data.tags[0] ?? "Guide"}</div>
+        <h1 class="h1 mb-3">{post.data.title}</h1>
+        <p class="mb-8 text-sm text-slate-500">
+          Published {dateFmt.format(post.data.pubDate)}
+          {post.data.updatedDate && <> &middot; Updated {dateFmt.format(post.data.updatedDate)}</>}
+        </p>
+        <div class="prose max-w-none prose-headings:font-serif prose-a:text-accent prose-a:no-underline hover:prose-a:underline">
+          <Content />
+        </div>
+      </div>
+    </article>
+
+    <section class="section bg-white">
+      <div class="container max-w-3xl">
+        <div class="card flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-2xl font-semibold">Have a question about your specific situation?</h2>
+            <p class="mt-2 text-slate-700">General guides are a starting point — every situation is different. Talk to a partner directly.</p>
+          </div>
+          <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Get in touch</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>

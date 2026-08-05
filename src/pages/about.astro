@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { firm } from "../data/site";
+import { breadcrumbJsonLd } from "../data/schema";
+
+const jsonLd = breadcrumbJsonLd(Astro.site!, [
+  { name: "Home", path: "/" },
+  { name: "About Us", path: "/about" },
+]);
+---
+<BaseLayout
+  title={`About Us | ${firm.name}`}
+  description={`Learn about ${firm.name}, a Chartered Accountancy firm based in Sector 65, Gurugram, led by partners CA Vaishali Sikka Mahajan and CA Kopal Rastogi.`}
+  jsonLd={jsonLd}
+>
+  <Header />
+  <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "About Us", path: "/about" }]} />
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="badge mb-4">About Us</div>
+        <h1 class="h1 mb-4">A Gurugram-based CA firm built on trust and clarity.</h1>
+        <p class="lead max-w-3xl">
+          {firm.name} is a Chartered Accountancy firm based in {firm.addressLine2}, providing
+          audit, tax, GST, company compliance, accounting and advisory services to individuals,
+          professionals, startups and businesses.
+        </p>
+      </div>
+    </section>
+
+    <section class="section bg-white">
+      <div class="container grid gap-8 md:grid-cols-2">
+        <div class="card">
+          <h2 class="text-xl font-semibold mb-2">Our Approach</h2>
+          <p class="text-slate-700">
+            We believe good compliance work is built on clear communication and attention to
+            detail. Every engagement is led directly by our partners, so you always know who
+            is handling your matter and can expect timely, practical advice — not just paperwork.
+          </p>
+        </div>
+        <div class="card">
+          <h2 class="text-xl font-semibold mb-2">Who We Work With</h2>
+          <p class="text-slate-700">
+            Our clients range from individuals and NRIs to professionals, startups, MSMEs and
+            established businesses across sectors. [Add specific industries, sectors or notable
+            client segments the firm serves.]
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="h2 mb-4">Our Partners</h2>
+        <p class="mb-8 max-w-2xl text-slate-700">
+          {firm.name} is led by two partners, each bringing focused expertise to the firm.
+        </p>
+        <a href="/team" class="btn btn-primary no-underline">Meet CA Vaishali Sikka Mahajan &amp; CA Kopal Rastogi</a>
+      </div>
+    </section>
+
+    <section class="section bg-white">
+      <div class="container">
+        <div class="card flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-2xl font-semibold">Have a question before you get started?</h2>
+            <p class="mt-2 text-slate-700">We're happy to have an initial conversation about your requirements.</p>
+          </div>
+          <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Contact us</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>

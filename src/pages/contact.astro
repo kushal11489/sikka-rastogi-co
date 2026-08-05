@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Contact from "../components/Contact.astro";
+import { firm } from "../data/site";
+import { breadcrumbJsonLd } from "../data/schema";
+
+const breadcrumbItems = [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }];
+const jsonLd = breadcrumbJsonLd(Astro.site!, breadcrumbItems);
+---
+<BaseLayout
+  title={`Contact Us | ${firm.name}`}
+  description={`Get in touch with ${firm.name}, Chartered Accountants in ${firm.addressLine2}.`}
+  jsonLd={jsonLd}
+>
+  <Header />
+  <Breadcrumbs items={breadcrumbItems} />
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="badge mb-4">Contact</div>
+        <h1 class="h1 mb-4">Let's talk about your requirement.</h1>
+        <p class="lead max-w-2xl">
+          Reach out by phone, email, WhatsApp or the form below — whichever is easiest for you.
+        </p>
+      </div>
+    </section>
+    <Contact heading="Send us an enquiry" sub="Share a few details and a partner will get back to you within one business day." />
+  </main>
+  <Footer />
+</BaseLayout>

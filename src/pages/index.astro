@@ -1,0 +1,67 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Hero from "../components/Hero.astro";
+import ServiceCard from "../components/ServiceCard.astro";
+import PartnerCard from "../components/PartnerCard.astro";
+import Faq from "../components/Faq.astro";
+import { services, partners } from "../data/site";
+import { generalFaqs } from "../data/faqs";
+import { organizationJsonLd, faqJsonLd } from "../data/schema";
+
+const jsonLd = [organizationJsonLd(Astro.site!), faqJsonLd(generalFaqs)];
+const featuredServices = services.slice(0, 6);
+---
+<BaseLayout
+  title="Sikka Rastogi & Company | Chartered Accountants in Sector 65, Gurugram"
+  description="Sikka Rastogi & Company is a Gurugram-based CA firm offering audit, income tax, GST, company registration, accounting, payroll and business advisory services."
+  jsonLd={jsonLd}
+>
+  <Header />
+  <main>
+    <Hero />
+
+    <section id="services" class="section bg-white">
+      <div class="container">
+        <h2 class="h2 mb-2">What we do</h2>
+        <p class="lead mb-8 max-w-2xl">Full-service Chartered Accountancy support, under one roof.</p>
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {featuredServices.map((s) => (
+            <ServiceCard icon={s.slug} title={s.title} summary={s.summary} points={s.points} />
+          ))}
+        </div>
+        <div class="mt-8">
+          <a href="/services" class="btn btn-primary no-underline">View all services</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="team" class="section">
+      <div class="container">
+        <h2 class="h2 mb-8">Meet our partners</h2>
+        <div class="grid gap-6 md:grid-cols-2">
+          {partners.map((p) => <PartnerCard partner={p} />)}
+        </div>
+        <div class="mt-8">
+          <a href="/team" class="btn btn-outline no-underline">More about our team</a>
+        </div>
+      </div>
+    </section>
+
+    <Faq faqs={generalFaqs} />
+
+    <section class="section bg-white">
+      <div class="container">
+        <div class="card flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-2xl font-semibold">Ready to talk to a Chartered Accountant?</h2>
+            <p class="mt-2 text-slate-700">Reach out for audit, tax, GST or compliance support — we typically respond within one business day.</p>
+          </div>
+          <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Book a consultation</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
