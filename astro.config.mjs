@@ -7,6 +7,5 @@ import sitemap from "@astrojs/sitemap";
 // https://<username>.github.io/<repo>/), also set base: '/<repo>'.
 export default defineConfig({
   site: 'https://www.sikkarastogicompany.com',
-  // base: '/sikka-rastogi-co',
   integrations: [tailwind({ applyBaseStyles: false }), sitemap()],
 });
