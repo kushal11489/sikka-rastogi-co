@@ -133,6 +133,7 @@ export type Partner = {
   role: string;
   bio: string;
   initials: string;
+  linkedin?: string;
 };
 
 export const partners: Partner[] = [
@@ -140,14 +141,16 @@ export const partners: Partner[] = [
     name: "CA Vaishali Sikka Mahajan",
     credential: "Chartered Accountant, Member of ICAI",
     role: "Partner",
-    bio: "Vaishali leads on audit, assurance and direct tax matters at the firm, working closely with businesses and individuals on compliance, planning and financial reporting. [Add detailed profile, years of experience and areas of specialisation.]",
+    bio: "Vaishali is a qualified Chartered Accountant with 14+ years of experience spanning corporate finance, banking and direct taxation. Her practice focuses on NRI tax advisory — capital gains, TDS compliance, lower deduction certificates and DTAA applicability — alongside income tax advisory and compliance, capital gains and exemption structuring, and business structuring for proprietorships, LLPs, OPCs and private limited companies. A background in ledger close, FP&A, financial control and process automation within the banking industry brings a practical, detail-oriented perspective to her advisory work, particularly for NRIs navigating India's tax compliance requirements.",
     initials: "VS",
+    linkedin: "https://www.linkedin.com/in/ca-vaishali-sikka-9468864b/",
   },
   {
     name: "CA Kopal Rastogi",
     credential: "Chartered Accountant, Member of ICAI",
     role: "Partner",
-    bio: "Kopal leads on GST, corporate compliance and business advisory engagements, helping clients structure, register and run compliant, well-organised businesses. [Add detailed profile, years of experience and areas of specialisation.]",
+    bio: "Kopal is a Chartered Accountant with over 15 years of experience in tax and compliance consulting. She specialises in strategic tax planning and litigation support, corporate compliance under the Income Tax Act, GST and the Companies Act, and registration and regulatory compliance for trusts and NGOs. Her practice also covers FEMA compliance, estate and succession planning, and investment advisory, with an emphasis on transparent, practical guidance that helps clients avoid unnecessary litigation and penalties.",
     initials: "KR",
+    linkedin: "https://www.linkedin.com/in/kopal-rastogi-3161412a/",
   },
 ];

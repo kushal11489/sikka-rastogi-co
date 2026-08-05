@@ -30,7 +30,12 @@ export function organizationJsonLd(siteUrl: URL | string) {
     areaServed: ["Gurugram", "Delhi NCR", "India"],
     openingHours: firm.openingHours,
     ...(firm.sameAs.length ? { sameAs: firm.sameAs } : {}),
-    founder: partners.map((p) => ({ "@type": "Person", name: p.name, jobTitle: p.role })),
+    founder: partners.map((p) => ({
+      "@type": "Person",
+      name: p.name,
+      jobTitle: p.role,
+      ...(p.linkedin ? { sameAs: [p.linkedin] } : {}),
+    })),
     knowsAbout: services.map((s) => s.title),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
