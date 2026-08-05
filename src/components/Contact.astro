@@ -14,9 +14,17 @@ const {
 
       <ul class="mt-6 space-y-2 text-sm text-slate-700">
         <li>&bull; Email: <a href={`mailto:${firm.email}`}>{firm.email}</a></li>
-        <li>&bull; Phone: <a href={`tel:${firm.phoneHref}`}>{firm.phone}</a></li>
+        <li>
+          &bull; Phone:{" "}
+          {firm.phones.map((p, i) => (
+            <>
+              {i > 0 && ", "}
+              <a href={`tel:${p.href}`}>{p.display}</a>
+            </>
+          ))}
+        </li>
         <li>&bull; WhatsApp: <a href={firm.whatsapp}>Chat with us</a></li>
-        <li>&bull; {firm.addressLine1}, {firm.addressLine2}</li>
+        <li>&bull; {firm.address}</li>
       </ul>
 
       <div class="mt-6 overflow-hidden rounded-2xl shadow-card">

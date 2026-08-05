@@ -15,10 +15,9 @@ export function organizationJsonLd(siteUrl: URL | string) {
       "Chartered Accountancy firm in Gurugram offering audit, income tax, GST, company registration, accounting, payroll, NRI taxation and business advisory services.",
     address: {
       "@type": "PostalAddress",
-      streetAddress: firm.addressLine1,
+      streetAddress: "Sector 65",
       addressLocality: "Gurugram",
       addressRegion: "Haryana",
-      postalCode: "122005",
       addressCountry: "IN",
     },
     geo: {
@@ -26,7 +25,7 @@ export function organizationJsonLd(siteUrl: URL | string) {
       latitude: firm.geo.latitude,
       longitude: firm.geo.longitude,
     },
-    telephone: firm.phone,
+    telephone: firm.phones.map((p) => p.href),
     email: firm.email,
     areaServed: ["Gurugram", "Delhi NCR", "India"],
     openingHours: firm.openingHours,

@@ -31,13 +31,15 @@ import { firm } from "../data/site";
           <Icon name="mail" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
           <a class="text-slate-300 hover:text-accent" href={`mailto:${firm.email}`}>{firm.email}</a>
         </li>
-        <li class="flex items-start gap-2">
-          <Icon name="phone" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
-          <a class="text-slate-300 hover:text-accent" href={`tel:${firm.phoneHref}`}>{firm.phone}</a>
-        </li>
+        {firm.phones.map((p) => (
+          <li class="flex items-start gap-2">
+            <Icon name="phone" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
+            <a class="text-slate-300 hover:text-accent" href={`tel:${p.href}`}>{p.display}</a>
+          </li>
+        ))}
         <li class="flex items-start gap-2">
           <Icon name="map-pin" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
-          <span>{firm.addressLine2}</span>
+          <span>{firm.address}</span>
         </li>
       </ul>
     </div>
@@ -52,7 +54,7 @@ import { firm } from "../data/site";
   <div class="border-t border-white/10">
     <div class="container flex flex-col gap-2 py-5 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
       <span>&copy; {new Date().getFullYear()} {firm.name}. All rights reserved.</span>
-      <span>{firm.addressLine2}</span>
+      <span>{firm.address}</span>
     </div>
   </div>
 </footer>
