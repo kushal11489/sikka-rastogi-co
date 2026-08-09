@@ -30,3 +30,31 @@ export const generalFaqs = [
       "Reach out through our Contact page by phone, WhatsApp, email or the enquiry form. A partner will typically respond within one business day to understand your requirement and next steps.",
   },
 ];
+
+export const netWorthCertificateFaqs = [
+  {
+    question: "What is a net worth certificate?",
+    answer:
+      "A net worth certificate is a document certified by a Chartered Accountant that states an individual's or entity's total assets and liabilities as on a specific date, arriving at their net worth. It's typically required as supporting evidence for financial standing.",
+  },
+  {
+    question: "When do I need a net worth certificate?",
+    answer:
+      "Common situations include visa applications (study, work or immigration visas), bank loan applications, investment purposes such as GIFT City or overseas investments, tender/EMD submissions, court proceedings, and immigration or embassy requirements.",
+  },
+  {
+    question: "What information do I need to provide?",
+    answer:
+      "Details of your assets (bank balances, investments, property, vehicles, retirement benefits, foreign assets if any) and liabilities (loans, credit card outstanding, etc.) as on the date the certificate is required. Our form below is designed to collect exactly this.",
+  },
+  {
+    question: "Do I need to submit supporting documents?",
+    answer:
+      "Yes, typically — bank statements, property documents, investment statements and loan statements are usually needed to support the figures declared. Once you submit the form, our team will guide you on exactly which documents are needed for your situation.",
+  },
+  {
+    question: "How is the certificate delivered?",
+    answer:
+      "After you submit your details, our team reviews them, may follow up for supporting documents or clarifications, and then prepares and certifies the net worth certificate for you.",
+  },
+];

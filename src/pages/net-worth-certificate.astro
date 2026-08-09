@@ -1,0 +1,500 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Repeater from "../components/Repeater.astro";
+import CurrencySelect from "../components/CurrencySelect.astro";
+import Faq from "../components/Faq.astro";
+import { firm } from "../data/site";
+import { netWorthCertificateFaqs } from "../data/faqs";
+import { breadcrumbJsonLd, faqJsonLd } from "../data/schema";
+
+const breadcrumbItems = [
+  { name: "Home", path: "/" },
+  { name: "Net Worth Certificate", path: "/net-worth-certificate" },
+];
+const jsonLd = [breadcrumbJsonLd(Astro.site!, breadcrumbItems), faqJsonLd(netWorthCertificateFaqs)];
+
+const whenNeeded = [
+  "Visa applications (study, work or immigration visas)",
+  "Bank loan or credit facility applications",
+  "Investment purposes, e.g. GIFT City or other overseas investments",
+  "Tender or Earnest Money Deposit (EMD) submissions",
+  "Immigration or embassy documentation",
+  "Court or legal proceedings",
+];
+
+const todayISO = new Date().toISOString().slice(0, 10);
+
+const simpleAssets = [
+  { name: "shares", label: "Shares and Securities" },
+  { name: "mutualFunds", label: "Mutual Funds" },
+  { name: "bonds", label: "Bonds and Debentures" },
+  { name: "otherDeposits", label: "Any Other Deposits (Post Office, etc.)" },
+  { name: "epf", label: "EPF" },
+  { name: "nps", label: "NPS" },
+  { name: "otherRetirementBenefits", label: "Other Retirement Benefits (PPF, etc.)" },
+];
+---
+<BaseLayout
+  title={`Net Worth Certificate in Gurugram | ${firm.name}`}
+  description="Get a Chartered Accountant-certified net worth certificate from Sikka Rastogi & Company, Gurugram — for visa, bank loan, GIFT City investment, tender or immigration purposes. Submit your details online."
+  jsonLd={jsonLd}
+>
+  <Header />
+  <Breadcrumbs items={breadcrumbItems} />
+  <main>
+    <section class="section">
+      <div class="container max-w-3xl">
+        <div class="badge mb-4">Net Worth Certificate</div>
+        <h1 class="h1 mb-4">A CA-certified net worth certificate, prepared by our partners.</h1>
+        <p class="lead">
+          A net worth certificate is a document certified by a Chartered Accountant that states
+          your total assets and liabilities as on a specific date, and your resulting net worth.
+          {firm.name} prepares these for individuals and entities based in Gurugram, Delhi NCR
+          and across India, including NRIs.
+        </p>
+      </div>
+    </section>
+
+    <section class="section bg-white pt-0">
+      <div class="container max-w-3xl grid gap-8 sm:grid-cols-2">
+        <div class="card">
+          <h2 class="mb-3 text-lg font-semibold text-navy">When is it needed?</h2>
+          <ul class="space-y-2 text-slate-700">
+            {whenNeeded.map((item) => (
+              <li class="flex gap-2">
+                <span class="text-accent">&bull;</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="card">
+          <h2 class="mb-3 text-lg font-semibold text-navy">How it works</h2>
+          <ol class="space-y-3 text-slate-700">
+            <li class="flex gap-2"><span class="font-semibold text-accent">1.</span> Fill in your asset and liability details in the form below.</li>
+            <li class="flex gap-2"><span class="font-semibold text-accent">2.</span> Our team reviews your submission and may follow up for supporting documents.</li>
+            <li class="flex gap-2"><span class="font-semibold text-accent">3.</span> We prepare and certify your net worth certificate.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pt-0">
+      <div class="container max-w-3xl">
+        <div class="badge mb-4">Submit Your Details</div>
+        <h2 class="h2 mb-4">Get started</h2>
+        <p class="lead">
+          Fill in your asset and liability details below and submit — our team will use this to
+          prepare your net worth certificate and follow up with you directly. This form only
+          collects information; it does not calculate or display your net worth.
+        </p>
+        <p class="mt-4 text-sm text-slate-500">
+          Your information is submitted directly to our team and used only to prepare your
+          certificate. Leave any field blank if it doesn't apply to you.
+        </p>
+      </div>
+    </section>
+
+    <section class="section bg-white pt-0">
+      <div class="container max-w-3xl">
+        <form
+          id="nwc-form"
+          action="https://formspree.io/f/YOUR_NWC_FORM_ID"
+          method="POST"
+          data-fallback-email={firm.email}
+          class="space-y-6"
+        >
+          <!-- Applicant details -->
+          <div class="card">
+            <h2 class="mb-4 text-lg font-semibold text-navy">Applicant Details</h2>
+            <div class="space-y-5">
+              <div>
+                <label class="label" for="fullName">Full Name / Entity Name</label>
+                <input class="input" id="fullName" name="fullName" type="text" required />
+              </div>
+              <div>
+                <label class="label" for="address">Address</label>
+                <textarea class="input" id="address" name="address" rows="2"></textarea>
+              </div>
+              <div>
+                <label class="label" for="purpose">Purpose of Certificate</label>
+                <input
+                  class="input"
+                  id="purpose"
+                  name="purpose"
+                  type="text"
+                  placeholder="e.g. Required for investment to be done in GIFT City"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Certificate details -->
+          <div class="card">
+            <h2 class="mb-4 text-lg font-semibold text-navy">Certificate Details</h2>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label class="label" for="asOfDate">Date as of which this certificate is required</label>
+                <input class="input" id="asOfDate" name="asOfDate" type="date" max={todayISO} required />
+              </div>
+              <div></div>
+              <div>
+                <span class="label">Residential Status</span>
+                <div class="flex flex-wrap gap-4 pt-1">
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="radio" name="residentialStatus" value="Resident" required /> Resident
+                  </label>
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="radio" name="residentialStatus" value="Non-Resident" /> Non-Resident
+                  </label>
+                </div>
+              </div>
+              <div>
+                <span class="label">Category</span>
+                <div class="flex flex-wrap gap-4 pt-1">
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="radio" name="category" value="Individual" required /> Individual
+                  </label>
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="radio" name="category" value="Non-Individual" /> Non-Individual
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assets -->
+          <div>
+            <h2 class="mb-1 text-xl font-semibold text-navy">Assets</h2>
+            <p class="mb-4 text-sm text-slate-500">Market value as on the above date, unless noted otherwise.</p>
+          </div>
+
+          <div class="card">
+            <div class="grid gap-5 sm:grid-cols-2">
+              {simpleAssets.map((f) => (
+                <div>
+                  <label class="label" for={f.name}>{f.label} (₹)</label>
+                  <input class="input" id={f.name} name={f.name} type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Repeater name="bankAccounts" title="Bank Balance (Savings/Current)" addLabel="+ Add Bank Account">
+            <div class="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Bank Name</label>
+                <input class="input" type="text" name="bankAccounts[__i__][bankName]" placeholder="e.g. HDFC Bank" />
+              </div>
+              <div>
+                <label class="label">Account Type</label>
+                <select class="input" name="bankAccounts[__i__][accountType]">
+                  <option>Savings</option>
+                  <option>Current</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Balance (₹)</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="bankAccounts[__i__][balance]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <Repeater name="fixedDeposits" title="Fixed/Time Deposits" addLabel="+ Add Deposit">
+            <div class="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Bank / Institution Name</label>
+                <input class="input" type="text" name="fixedDeposits[__i__][bankName]" placeholder="e.g. HDFC Bank" />
+              </div>
+              <div>
+                <label class="label">Deposit Amount (₹)</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="fixedDeposits[__i__][amount]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <Repeater name="vehicles" title="Vehicles (current value)" addLabel="+ Add Vehicle">
+            <div class="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Vehicle Description</label>
+                <input class="input" type="text" name="vehicles[__i__][description]" placeholder="e.g. Honda City, 2022" />
+              </div>
+              <div>
+                <label class="label">Current Value (₹)</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="vehicles[__i__][currentValue]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <Repeater name="properties" title="Residential / Commercial / Plot (purchase cost)" addLabel="+ Add Property">
+            <div class="grid gap-3 sm:grid-cols-[1fr_2fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Property Type</label>
+                <select class="input" name="properties[__i__][type]">
+                  <option>Residential</option>
+                  <option>Commercial</option>
+                  <option>Plot</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Description / Location</label>
+                <input class="input" type="text" name="properties[__i__][description]" placeholder="e.g. Flat 202, XYZ Society, Gurugram" />
+              </div>
+              <div>
+                <label class="label">Purchase Cost (₹)</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="properties[__i__][purchaseCost]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <!-- Foreign Assets -->
+          <div>
+            <h2 class="mb-1 text-xl font-semibold text-navy">Foreign Assets</h2>
+            <p class="mb-4 text-sm text-slate-500">Market value as on the above date.</p>
+          </div>
+
+          <Repeater name="foreignAssets" title="ESOPs / RSUs" addLabel="+ Add ESOP/RSU">
+            <div class="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Company Name</label>
+                <input class="input" type="text" name="foreignAssets[__i__][companyName]" placeholder="e.g. Google Inc." />
+              </div>
+              <div>
+                <label class="label">Value</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="foreignAssets[__i__][value]" />
+              </div>
+              <div>
+                <label class="label">Currency</label>
+                <CurrencySelect name="foreignAssets[__i__][currency]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <Repeater name="foreignBankAccounts" title="Bank Account" addLabel="+ Add Bank Account">
+            <div class="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Bank Name</label>
+                <input class="input" type="text" name="foreignBankAccounts[__i__][bankName]" placeholder="e.g. HSBC" />
+              </div>
+              <div>
+                <label class="label">Value</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="foreignBankAccounts[__i__][value]" />
+              </div>
+              <div>
+                <label class="label">Currency</label>
+                <CurrencySelect name="foreignBankAccounts[__i__][currency]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <Repeater name="foreignProperties" title="Residential / Commercial / Plot" addLabel="+ Add Property">
+            <div class="grid gap-3 sm:grid-cols-[1fr_2fr_1fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Property Type</label>
+                <select class="input" name="foreignProperties[__i__][type]">
+                  <option>Residential</option>
+                  <option>Commercial</option>
+                  <option>Plot</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Description / Location</label>
+                <input class="input" type="text" name="foreignProperties[__i__][description]" placeholder="e.g. Condo, Dubai Marina" />
+              </div>
+              <div>
+                <label class="label">Value</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="foreignProperties[__i__][value]" />
+              </div>
+              <div>
+                <label class="label">Currency</label>
+                <CurrencySelect name="foreignProperties[__i__][currency]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <!-- Liabilities -->
+          <div>
+            <h2 class="mb-1 text-xl font-semibold text-navy">Liabilities</h2>
+            <p class="mb-4 text-sm text-slate-500">Outstanding amount as on the above date.</p>
+          </div>
+
+          <Repeater name="homeLoans" title="Home Loan(s)" addLabel="+ Add Home Loan">
+            <div class="grid gap-3 sm:grid-cols-[1.5fr_1.5fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Lender / Bank Name</label>
+                <input class="input" type="text" name="homeLoans[__i__][lender]" />
+              </div>
+              <div>
+                <label class="label">Linked Property (optional)</label>
+                <input class="input" type="text" name="homeLoans[__i__][linkedProperty]" placeholder="e.g. Flat 202, XYZ Society" />
+              </div>
+              <div>
+                <label class="label">Outstanding Amount (₹)</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="homeLoans[__i__][outstandingAmount]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <Repeater name="carLoans" title="Car Loan(s)" addLabel="+ Add Car Loan">
+            <div class="grid gap-3 sm:grid-cols-[1.5fr_1.5fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Lender / Bank Name</label>
+                <input class="input" type="text" name="carLoans[__i__][lender]" />
+              </div>
+              <div>
+                <label class="label">Linked Vehicle (optional)</label>
+                <input class="input" type="text" name="carLoans[__i__][linkedVehicle]" placeholder="e.g. Honda City, 2022" />
+              </div>
+              <div>
+                <label class="label">Outstanding Amount (₹)</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="carLoans[__i__][outstandingAmount]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <Repeater name="creditCards" title="Credit Card(s)" addLabel="+ Add Credit Card">
+            <div class="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Bank / Card Name</label>
+                <input class="input" type="text" name="creditCards[__i__][bankName]" />
+              </div>
+              <div>
+                <label class="label">Outstanding Amount (₹)</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="creditCards[__i__][outstandingAmount]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <Repeater name="otherLiabilities" title="Any Other Liabilities" addLabel="+ Add Liability">
+            <div class="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end" data-repeater-row>
+              <div>
+                <label class="label">Description</label>
+                <input class="input" type="text" name="otherLiabilities[__i__][description]" placeholder="Related to an asset listed above" />
+              </div>
+              <div>
+                <label class="label">Outstanding Amount (₹)</label>
+                <input class="input" type="number" min="0" step="0.01" inputmode="decimal" name="otherLiabilities[__i__][outstandingAmount]" />
+              </div>
+              <button type="button" class="btn btn-outline text-sm text-red-600 hover:border-red-300" data-repeater-remove>Remove</button>
+            </div>
+          </Repeater>
+
+          <!-- Notes -->
+          <div class="card">
+            <label class="label" for="notes">Anything else we should know?</label>
+            <textarea class="input" id="notes" name="notes" rows="3"></textarea>
+          </div>
+
+          <!-- Declaration -->
+          <div class="card">
+            <label class="flex items-start gap-3 text-sm text-slate-700">
+              <input type="checkbox" name="declaration" required class="mt-1" />
+              <span>
+                I confirm that the information provided above is accurate to the best of my
+                knowledge and can be used by {firm.name} to prepare my net worth certificate.
+              </span>
+            </label>
+          </div>
+
+          <input type="text" name="company" class="hidden" tabindex="-1" autocomplete="off" />
+          <input type="hidden" name="_subject" value="New Net Worth Certificate submission" />
+
+          <div>
+            <button id="nwc-submit" type="submit" class="btn btn-primary">Submit Details</button>
+            <p id="nwc-status" class="mt-4 text-sm" role="status"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <Faq faqs={netWorthCertificateFaqs} heading="Frequently asked questions" />
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  function initRepeaters() {
+    document.querySelectorAll<HTMLElement>("[data-repeater]").forEach((container) => {
+      const list = container.querySelector<HTMLElement>("[data-repeater-list]");
+      const template = container.querySelector<HTMLTemplateElement>("template[data-repeater-template]");
+      const addBtn = container.querySelector<HTMLButtonElement>("[data-repeater-add]");
+      const emptyNote = container.querySelector<HTMLElement>("[data-repeater-empty]");
+      if (!list || !template || !addBtn) return;
+      let count = 0;
+
+      function syncEmptyNote() {
+        if (emptyNote) emptyNote.style.display = list!.children.length ? "none" : "";
+      }
+
+      function addRow() {
+        const html = template!.innerHTML.replaceAll("__i__", String(count));
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = html.trim();
+        const row = wrapper.firstElementChild;
+        if (!row) return;
+        row.querySelector("[data-repeater-remove]")?.addEventListener("click", () => {
+          row.remove();
+          syncEmptyNote();
+        });
+        list!.appendChild(row);
+        count++;
+        syncEmptyNote();
+      }
+
+      addBtn.addEventListener("click", addRow);
+      syncEmptyNote();
+    });
+  }
+
+  function initFormSubmit() {
+    const form = document.getElementById("nwc-form") as HTMLFormElement | null;
+    const status = document.getElementById("nwc-status");
+    const submitBtn = document.getElementById("nwc-submit") as HTMLButtonElement | null;
+    if (!form || !status || !submitBtn) return;
+
+    const fallbackEmail = form.dataset.fallbackEmail ?? "";
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      const originalLabel = submitBtn.textContent;
+      submitBtn.textContent = "Submitting…";
+      status.textContent = "";
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error("submission failed");
+
+        form.hidden = true;
+        status.className = "mt-4 rounded-xl bg-green-50 p-4 text-sm text-green-800";
+        status.textContent =
+          "Thank you — your details have been submitted. Our team will review them and get in touch to prepare your certificate.";
+      } catch {
+        status.className = "mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800";
+        status.textContent = `Something went wrong submitting the form. Please try again, or email your details to ${fallbackEmail}.`;
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+      }
+    });
+  }
+
+  initRepeaters();
+  initFormSubmit();
+</script>

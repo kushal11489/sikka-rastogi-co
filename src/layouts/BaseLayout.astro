@@ -6,6 +6,7 @@ const {
   description = "Sikka Rastogi & Company is a Gurugram-based Chartered Accountancy firm offering audit, tax, GST, company registration, accounting and business advisory services.",
   ogImage = "/og-image.png",
   jsonLd = [],
+  noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -16,7 +17,7 @@ const jsonLdEntries = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
     <meta name="theme-color" content="#0b2545" />
     <title>{title}</title>
     <meta name="description" content={description} />

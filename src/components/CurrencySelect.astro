@@ -1,0 +1,7 @@
+---
+const { name } = Astro.props as { name: string };
+const currencies = ["USD", "EUR", "GBP", "AED", "SGD", "AUD", "CAD", "CHF", "JPY"];
+---
+<select class="input" name={name}>
+  {currencies.map((c) => <option>{c}</option>)}
+</select>

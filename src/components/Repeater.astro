@@ -1,0 +1,21 @@
+---
+// Generic "add multiple entries" group. The caller provides one row's markup
+// via the default slot, using the literal placeholder `__i__` inside any
+// `name="..."` attribute that needs a unique index (e.g. name="properties[__i__][type]").
+// The page-level script (see net-worth-certificate.astro) clones this template,
+// replacing __i__ with an incrementing counter, for every [data-repeater] on the page.
+const { name, title, addLabel = "+ Add" } = Astro.props as {
+  name: string;
+  title: string;
+  addLabel?: string;
+};
+---
+<div class="card" data-repeater={name}>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h3 class="text-lg font-semibold text-navy">{title}</h3>
+    <button type="button" class="btn btn-outline text-sm" data-repeater-add>{addLabel}</button>
+  </div>
+  <div data-repeater-list class="space-y-4"></div>
+  <p data-repeater-empty class="text-sm text-slate-400">None added.</p>
+  <template data-repeater-template><slot /></template>
+</div>
