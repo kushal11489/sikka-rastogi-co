@@ -1,0 +1,668 @@
+/**
+ * Admin-facing document generation for Net Worth Certificate requests.
+ * Lives in the same Apps Script project as net-worth-certificate.gs (which
+ * already owns SHEET_NAME / GROUP_CONFIG / SIMPLE_ASSET_LABELS — this file
+ * reuses those rather than redefining them).
+ *
+ * Adds a menu to the Sheet itself: open the Sheet -> "Net Worth Certificate"
+ * menu -> "Generate Documents..." -> pick a submission, fill in the details
+ * only known at signing time (UDIN, signing partner, place/date, exchange
+ * rates for any foreign-currency assets), and it generates two Google Docs
+ * (downloadable as .docx) into a Drive folder.
+ *
+ * ============================ CONFIG — FILL THIS IN ============================
+ * Real membership numbers and FRN are not something I had access to — these
+ * are placeholders. Update before using this for a real certificate.
+ */
+var FIRM_FRN = "[FIRM_REGISTRATION_NUMBER]";
+var SIGNING_PARTNERS = [
+  { name: "CA Vaishali Sikka Mahajan", membershipNo: "[MEMBERSHIP_NO_1]" },
+  { name: "CA Kopal Rastogi", membershipNo: "[MEMBERSHIP_NO_2]" },
+];
+var OUTPUT_FOLDER_NAME = "Net Worth Certificate — Generated Documents";
+// =================================================================================
+
+// Which top-level certificate category each intake Section rolls up into.
+// Liabilities aren't listed here — they're identified via the Asset/Liability
+// column instead and shown as a single "Less: Liabilities" line.
+var SECTION_CATEGORY = {
+  "Shares and Securities": "Other Movable Properties",
+  "Mutual Funds": "Other Movable Properties",
+  "Bonds and Debentures": "Other Movable Properties",
+  "Vehicle": "Other Movable Properties",
+  "ESOP / RSU (Foreign)": "Other Movable Properties",
+  "Bank Account": "Bank Balances / Deposits",
+  "Bank Account (Foreign)": "Bank Balances / Deposits",
+  "Fixed/Time Deposit": "Bank Balances / Deposits",
+  "Any Other Deposits (Post Office, etc.)": "Bank Balances / Deposits",
+  "EPF": "Bank Balances / Deposits",
+  "NPS": "Bank Balances / Deposits",
+  "Other Retirement Benefits (PPF, etc.)": "Bank Balances / Deposits",
+  "Immovable Property": "Immovable Properties",
+  "Immovable Property (Foreign)": "Immovable Properties",
+};
+var CATEGORY_ORDER = ["Bank Balances / Deposits", "Other Movable Properties", "Immovable Properties"];
+
+// Generic, standard-practice source-document types per asset/liability
+// Section. Used to auto-write one confirmation clause per line item in the
+// Confirmation Letter, and to fill the "Basis / Source Document" column in
+// the Schedule of Assets. These are deliberately generic ("a bank statement
+// furnished by me") rather than asserting specifics we don't collect (an
+// exact statement date, etc.) — if a particular item needs something more
+// specific noted (a statement from a different date, an unusual conversion
+// rate, etc.), the CA edits that one clause after generation.
+var SOURCE_DOCUMENT_LABELS = {
+  "Shares and Securities": "Broker/demat statement",
+  "Mutual Funds": "Portfolio/holding statement",
+  "Bonds and Debentures": "Statement furnished by client",
+  "Bank Account": "Bank statement",
+  "Bank Account (Foreign)": "Bank statement",
+  "Fixed/Time Deposit": "Deposit statement/certificate",
+  "Any Other Deposits (Post Office, etc.)": "Passbook/statement",
+  "EPF": "EPFO statement",
+  "NPS": "NPS statement",
+  "Other Retirement Benefits (PPF, etc.)": "Passbook/statement",
+  "Vehicle": "Value declared by client",
+  "Immovable Property": "Purchase deed/allotment letter",
+  "Immovable Property (Foreign)": "Purchase deed/allotment letter",
+  "ESOP / RSU (Foreign)": "Broker/custodian statement",
+  "Home Loan": "Loan statement",
+  "Car Loan": "Loan statement",
+  "Credit Card": "Client confirmation",
+  "Other Liability": "Statement/confirmation furnished by client",
+};
+var SOURCE_DOCUMENT_PHRASES = {
+  "Shares and Securities": "the broker/demat statement furnished by me",
+  "Mutual Funds": "the portfolio/holding statement furnished by me",
+  "Bonds and Debentures": "the statement furnished by me",
+  "Bank Account": "the bank statement furnished by me",
+  "Bank Account (Foreign)": "the bank statement furnished by me",
+  "Fixed/Time Deposit": "the deposit statement/certificate furnished by me",
+  "Any Other Deposits (Post Office, etc.)": "the passbook/statement furnished by me",
+  "EPF": "the EPFO statement furnished by me",
+  "NPS": "the NPS statement furnished by me",
+  "Other Retirement Benefits (PPF, etc.)": "the passbook/statement furnished by me",
+  "Vehicle": "the value declared by me",
+  "Immovable Property": "the purchase deed/allotment documents furnished by me, considered at cost",
+  "Immovable Property (Foreign)": "the purchase deed/allotment documents furnished by me, considered at cost",
+  "ESOP / RSU (Foreign)": "the broker/custodian statement furnished by me",
+  "Home Loan": "the loan statement furnished by me",
+  "Car Loan": "the loan statement furnished by me",
+  "Credit Card": "my confirmation",
+  "Other Liability": "the statement/confirmation furnished by me",
+};
+
+function buildAssetConfirmationClause(item) {
+  var sourceDoc = SOURCE_DOCUMENT_PHRASES[item.section] || "the documents furnished by me";
+  var currencyNote =
+    item.currency && item.currency !== "INR"
+      ? ", held in " + item.currency + " and converted into INR at the exchange rate adopted for this purpose,"
+      : "";
+  return (
+    "That the " +
+    item.particulars +
+    " amounting to " +
+    formatINR(item.amount) +
+    currencyNote +
+    " has been considered on the basis of " +
+    sourceDoc +
+    ", and I confirm the correctness thereof as on the Valuation Date."
+  );
+}
+
+function buildLiabilityConfirmationClause(item) {
+  var sourceDoc = SOURCE_DOCUMENT_PHRASES[item.section] || "the documents furnished by me";
+  return (
+    "That the outstanding " +
+    item.particulars +
+    " amounting to " +
+    formatINR(item.amount) +
+    " as on the Valuation Date is based on " +
+    sourceDoc +
+    ", and I confirm the correctness thereof."
+  );
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("Net Worth Certificate")
+    .addItem("Generate Documents...", "openGenerateDocumentsDialog")
+    .addToUi();
+}
+
+function openGenerateDocumentsDialog() {
+  var html = HtmlService.createHtmlOutputFromFile("GenerateDialog").setWidth(480).setHeight(620);
+  SpreadsheetApp.getUi().showModalDialog(html, "Generate Net Worth Certificate Documents");
+}
+
+/** Called from GenerateDialog.html to populate the submission dropdown. */
+function listSubmissions() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  var data = sheet.getDataRange().getValues();
+  var header = data[0];
+  var idx = headerIndex(header);
+  var seen = {};
+  var options = [];
+  for (var i = 1; i < data.length; i++) {
+    var row = data[i];
+    var id = row[idx["Submission ID"]];
+    if (!id || seen[id]) continue;
+    seen[id] = true;
+    var label = (row[idx["Full Name"]] || "(no name)") + " — as on " + (row[idx["As Of Date"]] || "?") +
+      " — submitted " + Utilities.formatDate(new Date(row[idx["Timestamp"]]), Session.getScriptTimeZone(), "dd-MMM-yyyy");
+    options.push({ id: id, label: label });
+  }
+  return options;
+}
+
+/** Called from GenerateDialog.html once a submission is picked, to find which
+ * foreign currencies need an exchange rate entered. */
+function listForeignCurrencies(submissionId) {
+  var rows = getSubmissionRows(submissionId).rows;
+  var idx = getSubmissionRows(submissionId).idx;
+  var currencies = {};
+  rows.forEach(function (r) {
+    var currency = r[idx["Currency"]];
+    if (currency && currency !== "INR") currencies[currency] = true;
+  });
+  return Object.keys(currencies);
+}
+
+function listSigningPartners() {
+  return SIGNING_PARTNERS;
+}
+
+function headerIndex(header) {
+  var idx = {};
+  header.forEach(function (h, i) {
+    idx[h] = i;
+  });
+  return idx;
+}
+
+function getSubmissionRows(submissionId) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  var data = sheet.getDataRange().getValues();
+  var header = data[0];
+  var idx = headerIndex(header);
+  var rows = data.slice(1).filter(function (r) {
+    return r[idx["Submission ID"]] === submissionId;
+  });
+  return { header: header, idx: idx, rows: rows };
+}
+
+/**
+ * Pulls a submission's line items, converts any foreign-currency amounts to
+ * INR using the rates supplied at generation time, and groups everything
+ * into the three certificate categories plus a liabilities total.
+ */
+function buildCertificateData(submissionId, exchangeRates) {
+  var data = getSubmissionRows(submissionId);
+  var idx = data.idx;
+  var rows = data.rows;
+  if (!rows.length) throw new Error("No rows found for Submission ID: " + submissionId);
+
+  var profile = {
+    fullName: rows[0][idx["Full Name"]],
+    email: rows[0][idx["Email"]],
+    address: rows[0][idx["Address"]],
+    purpose: rows[0][idx["Purpose"]],
+    asOfDate: rows[0][idx["As Of Date"]],
+    residentialStatus: rows[0][idx["Residential Status"]],
+    applicantType: rows[0][idx["Applicant Type"]],
+  };
+
+  var categories = {};
+  CATEGORY_ORDER.forEach(function (c) {
+    categories[c] = [];
+  });
+  var liabilities = [];
+
+  rows.forEach(function (r) {
+    var assetLiability = r[idx["Asset/Liability"]];
+    var section = r[idx["Section"]];
+    var description = r[idx["Description"]];
+    var currency = r[idx["Currency"]];
+    var amount = r[idx["Amount"]];
+    if (amount === "" || amount === null || amount === undefined) return;
+
+    var inrAmount = Number(amount);
+    if (currency && currency !== "INR") {
+      var rate = Number(exchangeRates[currency]);
+      if (!rate) throw new Error("Missing/invalid exchange rate for " + currency);
+      inrAmount = Number(amount) * rate;
+    }
+
+    var particulars = description ? section + " - " + description : section;
+    var item = {
+      section: section,
+      particulars: particulars,
+      amount: inrAmount,
+      currency: currency || "INR",
+      originalAmount: Number(amount),
+    };
+
+    if (assetLiability === "Liability") {
+      liabilities.push(item);
+    } else if (assetLiability === "Asset") {
+      var category = SECTION_CATEGORY[section] || "Other Movable Properties";
+      categories[category].push(item);
+    }
+  });
+
+  function sum(list) {
+    return list.reduce(function (s, i) {
+      return s + i.amount;
+    }, 0);
+  }
+
+  var totals = {};
+  CATEGORY_ORDER.forEach(function (c) {
+    totals[c] = sum(categories[c]);
+  });
+  var totalAssets = CATEGORY_ORDER.reduce(function (s, c) {
+    return s + totals[c];
+  }, 0);
+  var totalLiabilities = sum(liabilities);
+
+  return {
+    profile: profile,
+    categories: categories,
+    totals: totals,
+    liabilities: liabilities,
+    totalAssets: totalAssets,
+    totalLiabilities: totalLiabilities,
+    netWorth: totalAssets - totalLiabilities,
+  };
+}
+
+/**
+ * Main entry point called from GenerateDialog.html's submit button.
+ * `runtime` fields: submissionId, requestorName, clientAddress, clientPan,
+ * signingPartnerName, udin, place, signDate (yyyy-mm-dd string),
+ * letterDate (yyyy-mm-dd string), exchangeRates ({ USD: "93.5", ... }).
+ */
+function generateDocuments(runtime) {
+  var certData = buildCertificateData(runtime.submissionId, runtime.exchangeRates || {});
+  var partner = SIGNING_PARTNERS.filter(function (p) {
+    return p.name === runtime.signingPartnerName;
+  })[0];
+  if (!partner) throw new Error("Unknown signing partner: " + runtime.signingPartnerName);
+  runtime.signingPartnerMembership = partner.membershipNo;
+
+  var folder = getOrCreateOutputFolder();
+  var certLinks = generateNetWorthCertificateDoc(certData, runtime, folder);
+  var letterLinks = generateConfirmationLetterDoc(certData, runtime, folder);
+
+  return {
+    certificate: certLinks,
+    letter: letterLinks,
+    netWorth: formatINR(certData.netWorth),
+  };
+}
+
+function getOrCreateOutputFolder() {
+  var folders = DriveApp.getFoldersByName(OUTPUT_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(OUTPUT_FOLDER_NAME);
+}
+
+function moveAndLink(doc, folder) {
+  var file = DriveApp.getFileById(doc.getId());
+  folder.addFile(file);
+  DriveApp.getRootFolder().removeFile(file);
+  return {
+    docUrl: doc.getUrl(),
+    docxUrl: "https://docs.google.com/document/d/" + doc.getId() + "/export?format=docx",
+  };
+}
+
+// ---- formatting helpers ----
+
+function parseDateInput(value) {
+  if (!value) return new Date();
+  if (Object.prototype.toString.call(value) === "[object Date]") return value;
+  return new Date(value + "T00:00:00");
+}
+
+function formatDateLong(value) {
+  return Utilities.formatDate(parseDateInput(value), Session.getScriptTimeZone(), "dd MMMM yyyy");
+}
+
+function formatDateShort(value) {
+  return Utilities.formatDate(parseDateInput(value), Session.getScriptTimeZone(), "dd MMM yyyy");
+}
+
+// ---- Google Doc builders ----
+
+function addFirmHeader(body) {
+  var name = body.appendParagraph("SIKKA RASTOGI & COMPANY");
+  name.setHeading(DocumentApp.ParagraphHeading.HEADING1).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  var tagline = body.appendParagraph("Chartered Accountants");
+  tagline.setAlignment(DocumentApp.HorizontalAlignment.CENTER).setItalic(true);
+  body.appendHorizontalRule();
+}
+
+function addFirmFooterNote(body) {
+  body.appendParagraph("");
+  var footer = body.appendParagraph(
+    "201, Tower 30, Emaar Emerald Floors Premier, Sector-65, Gurugram, Haryana - 122001\n" +
+      "Mobile: 9899160534, 9582061873  Email: sikkarastogicompany@gmail.com"
+  );
+  footer.setAlignment(DocumentApp.HorizontalAlignment.CENTER).setFontSize(9);
+}
+
+function addSubheading(body, text) {
+  var p = body.appendParagraph(text);
+  p.setHeading(DocumentApp.ParagraphHeading.HEADING3).editAsText().setUnderline(true);
+  return p;
+}
+
+function generateNetWorthCertificateDoc(certData, runtime, folder) {
+  var doc = DocumentApp.create(
+    "Net Worth Certificate - " + certData.profile.fullName + " - as on " + certData.profile.asOfDate
+  );
+  var body = doc.getBody();
+  body.clear();
+
+  addFirmHeader(body);
+
+  var isNRI = certData.profile.residentialStatus === "Non-Resident";
+  var title = body.appendParagraph(
+    "Independent Practitioner's Certificate on Net Wealth as at " + formatDateLong(certData.profile.asOfDate)
+  );
+  title.setHeading(DocumentApp.ParagraphHeading.HEADING2).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  var toWhom = body.appendParagraph("To Whomsoever It May Concern");
+  toWhom.setBold(true).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+
+  body.appendParagraph(
+    "This certificate is issued upon the request of " +
+      runtime.requestorName +
+      ", acting on behalf of " +
+      certData.profile.fullName +
+      " who is " +
+      (isNRI ? "a Non Resident Indian" : "a Resident Indian") +
+      " having permanent address in India as " +
+      runtime.clientAddress +
+      ", for the purpose of " +
+      certData.profile.purpose +
+      "."
+  );
+
+  addSubheading(body, "Management's Responsibility");
+  body.appendParagraph(
+    "The preparation of the statement of net wealth of " +
+      certData.profile.fullName +
+      " as at " +
+      formatDateLong(certData.profile.asOfDate) +
+      " (the 'Statement') is the responsibility of the client. This responsibility includes maintenance of supporting documentation, bank statements and other relevant evidence."
+  );
+
+  addSubheading(body, "Practitioner's Responsibility");
+  body.appendParagraph(
+    "Our responsibility is to issue this certificate based on the information and documents provided by the client for the financial statements as submitted."
+  );
+  body.appendParagraph(
+    "We conducted our engagement in accordance with the Guidance Note on Reports or Certificates for Special Purposes issued by the Institute of Chartered Accountants of India (ICAI), which requires us to comply with the ethical requirements of the ICAI's Code of Ethics and applicable Standards on Quality Control (SQC 1). This engagement does not constitute an audit or review and hence, we do not express an audit opinion or review conclusion on the Statement."
+  );
+
+  addSubheading(body, "Basis of Information");
+  body.appendParagraph("The details of the net wealth are as under, based solely on information and documents submitted by the client:");
+
+  var summary = body.appendTable();
+  var summaryHeader = summary.appendTableRow();
+  summaryHeader.appendTableCell("Particulars").setBold(true);
+  summaryHeader.appendTableCell("Amount (₹)").setBold(true);
+  CATEGORY_ORDER.forEach(function (cat) {
+    var row = summary.appendTableRow();
+    row.appendTableCell(cat);
+    row.appendTableCell(formatINR(certData.totals[cat]));
+  });
+  if (certData.totalLiabilities > 0) {
+    var liabRow = summary.appendTableRow();
+    liabRow.appendTableCell("Less: Liabilities");
+    liabRow.appendTableCell("(" + formatINR(certData.totalLiabilities) + ")");
+  }
+  var netRow = summary.appendTableRow();
+  netRow.appendTableCell("NET WEALTH").setBold(true);
+  netRow.appendTableCell(formatINR(certData.netWorth)).setBold(true);
+  var rounded = Math.round(certData.netWorth / 100) * 100;
+  var roundedRow = summary.appendTableRow();
+  roundedRow.appendTableCell("Or Say (Rounded to nearest ₹100)");
+  roundedRow.appendTableCell(formatINR(rounded));
+
+  body.appendParagraph(amountToIndianRupeesWords(certData.netWorth)).setItalic(true);
+
+  addSubheading(body, "Opinion");
+  body.appendParagraph(
+    "Based on our examination of the information and explanations provided, we hereby certify that the Net Wealth of " +
+      certData.profile.fullName +
+      " as on " +
+      formatDateLong(certData.profile.asOfDate) +
+      " amounts to " +
+      amountToIndianRupeesWords(certData.netWorth) +
+      ". We have not conducted an audit or review and accordingly do not express any assurance or opinion on the accuracy, completeness, or fairness of the net wealth position stated above."
+  );
+
+  addSubheading(body, "Restriction on Use");
+  body.appendParagraph(
+    "This certificate is addressed to and provided for the exclusive use of " +
+      runtime.requestorName +
+      " for " +
+      certData.profile.fullName +
+      " for " +
+      certData.profile.purpose +
+      ". It should not be used for any other purpose or disclosed to any other person without our prior written consent."
+  );
+
+  body.appendParagraph("");
+  body.appendParagraph("For Sikka Rastogi & Company").setBold(true);
+  body.appendParagraph("FRN: " + FIRM_FRN);
+  body.appendParagraph("Chartered Accountants");
+  body.appendParagraph("");
+  body.appendParagraph("");
+  body.appendParagraph("(" + runtime.signingPartnerName + ")").setBold(true);
+  body.appendParagraph("Membership No.: " + runtime.signingPartnerMembership).setBold(true);
+  body.appendParagraph("Partner").setBold(true);
+  body.appendParagraph("Place and Date: " + runtime.place + ", " + formatDateShort(runtime.signDate)).setBold(true);
+  body.appendParagraph("UDIN: " + (runtime.udin || "[TO BE UPDATED]")).setBold(true);
+  body.appendParagraph(
+    "Enclosure: Statement of Net Wealth of " + certData.profile.fullName + " as on " + formatDateLong(certData.profile.asOfDate)
+  ).setItalic(true);
+
+  addFirmFooterNote(body);
+
+  body.appendPageBreak();
+  addStatementOfNetWealth(body, certData);
+  addFirmFooterNote(body);
+
+  doc.saveAndClose();
+  return moveAndLink(doc, folder);
+}
+
+function addStatementOfNetWealth(body, certData) {
+  var title = body.appendParagraph(
+    "Statement of Net Wealth of " + certData.profile.fullName + " as at " + formatDateLong(certData.profile.asOfDate)
+  );
+  title.setBold(true).setUnderline(true);
+
+  CATEGORY_ORDER.forEach(function (category) {
+    var items = certData.categories[category];
+    if (!items.length) return;
+    body.appendParagraph(category).setBold(true);
+    var table = body.appendTable();
+    var header = table.appendTableRow();
+    header.appendTableCell("Sr.").setBold(true);
+    header.appendTableCell("Particulars").setBold(true);
+    header.appendTableCell("Amount (₹)").setBold(true);
+    items.forEach(function (item, i) {
+      var row = table.appendTableRow();
+      row.appendTableCell(String(i + 1));
+      var cellText = item.particulars;
+      if (item.currency !== "INR") {
+        cellText += " (" + item.originalAmount.toLocaleString() + " " + item.currency + ")";
+      }
+      row.appendTableCell(cellText);
+      row.appendTableCell(formatINR(item.amount));
+    });
+    var totalRow = table.appendTableRow();
+    totalRow.appendTableCell("");
+    totalRow.appendTableCell("Total — " + category).setBold(true);
+    totalRow.appendTableCell(formatINR(certData.totals[category])).setBold(true);
+    body.appendParagraph("");
+  });
+
+  if (certData.liabilities.length) {
+    body.appendParagraph("Liabilities").setBold(true);
+    var liabTable = body.appendTable();
+    var liabHeader = liabTable.appendTableRow();
+    liabHeader.appendTableCell("Sr.").setBold(true);
+    liabHeader.appendTableCell("Particulars").setBold(true);
+    liabHeader.appendTableCell("Amount (₹)").setBold(true);
+    certData.liabilities.forEach(function (item, i) {
+      var row = liabTable.appendTableRow();
+      row.appendTableCell(String(i + 1));
+      row.appendTableCell(item.particulars);
+      row.appendTableCell(formatINR(item.amount));
+    });
+    var liabTotalRow = liabTable.appendTableRow();
+    liabTotalRow.appendTableCell("");
+    liabTotalRow.appendTableCell("Total — Liabilities").setBold(true);
+    liabTotalRow.appendTableCell(formatINR(certData.totalLiabilities)).setBold(true);
+    body.appendParagraph("");
+  }
+
+  var grandTable = body.appendTable();
+  var totalAssetsRow = grandTable.appendTableRow();
+  totalAssetsRow.appendTableCell("Total Assets").setBold(true);
+  totalAssetsRow.appendTableCell(formatINR(certData.totalAssets)).setBold(true);
+  var netRow = grandTable.appendTableRow();
+  netRow.appendTableCell("Net Wealth").setBold(true);
+  netRow.appendTableCell(formatINR(certData.netWorth)).setBold(true);
+
+  body.appendParagraph(amountToIndianRupeesWords(certData.netWorth)).setItalic(true);
+}
+
+function generateConfirmationLetterDoc(certData, runtime, folder) {
+  var doc = DocumentApp.create(
+    "Client Confirmation Letter - " + certData.profile.fullName + " - as on " + certData.profile.asOfDate
+  );
+  var body = doc.getBody();
+  body.clear();
+
+  var title = body.appendParagraph("CLIENT CONFIRMATION CUM REPRESENTATION LETTER");
+  title.setBold(true).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  body
+    .appendParagraph("[Auto-generated draft from submitted details — review before sending to client for signature.]")
+    .setItalic(true)
+    .setForegroundColor("#999999");
+  body.appendParagraph("Date: " + formatDateShort(runtime.letterDate));
+  body.appendParagraph("To,");
+  body.appendParagraph("M/s Sikka Rastogi & Company");
+  body.appendParagraph("Chartered Accountants");
+  body.appendParagraph("Subject: Confirmation of Information for Issuance of Net Worth Certificate").setBold(true);
+
+  body.appendParagraph(
+    "I hereby confirm and declare that the information and documents furnished by me for issuance of the Net Worth Certificate as on " +
+      formatDateLong(certData.profile.asOfDate) +
+      " are true, complete and correct to the best of my knowledge and belief."
+  );
+  body.appendParagraph("I further confirm the following:");
+
+  var isNRI = certData.profile.residentialStatus === "Non-Resident";
+  var clauses = [];
+  clauses.push(
+    "That the purpose of obtaining this Net Worth Certificate is to support " +
+      certData.profile.purpose +
+      ", and that the certificate is being obtained solely for submission for this stated purpose. I shall not use, circulate, or rely upon this certificate for any other purpose without prior written intimation to you."
+  );
+  clauses.push(
+    isNRI
+      ? "That I am a Non-Resident Indian (NRI) as per the provisions of the Foreign Exchange Management Act, 1999 and the Income-tax Act, 1961, as on the Valuation Date."
+      : "That I am a Resident of India as per the provisions of the Income-tax Act, 1961, as on the Valuation Date."
+  );
+  clauses.push(
+    "That the assets considered for the purpose of this certificate, together with their values as on the Valuation Date, are set out in the Schedule of Assets at Annexure A, which forms an integral part of this letter."
+  );
+  // One confirmation clause per asset and per liability, generated from the
+  // Sheet data — generic, standard-practice source-document wording (see
+  // SOURCE_DOCUMENT_PHRASES). Edit any individual clause after generation if
+  // a particular item needs something more specific noted.
+  CATEGORY_ORDER.forEach(function (category) {
+    certData.categories[category].forEach(function (item) {
+      clauses.push(buildAssetConfirmationClause(item));
+    });
+  });
+  certData.liabilities.forEach(function (item) {
+    clauses.push(buildLiabilityConfirmationClause(item));
+  });
+
+  clauses.push(
+    "I confirm that all assets listed in Annexure A are legally and beneficially owned by me, that I have full right, title, and authority to disclose the same for this purpose, and that none of the said assets are held benami or on behalf of any other person."
+  );
+  if (isNRI) {
+    clauses.push(
+      "That (a) disclosure of foreign assets in Schedule FA of my Income Tax Return is not applicable to me, as I do not qualify as a Resident and Ordinarily Resident under the Income-tax Act, 1961, for the relevant assessment year, to the extent applicable; (b) any foreign assets disclosed above have been acquired and are held by me in compliance with the applicable provisions of the Foreign Exchange Management Act, 1999; (c) my Indian assets and bank accounts disclosed above are maintained on a repatriable/non-repatriable basis, as applicable, in accordance with the FEMA regulations governing Non-Resident Indians; and (d) I have complied with all reporting requirements, if any, prescribed by the Reserve Bank of India applicable to my status as an NRI in relation to the assets disclosed above."
+    );
+  }
+  clauses.push("I request you to issue the Net Worth Certificate on the above basis and on the strength of the above representations and confirmations.");
+  clauses.push(
+    "I confirm that there are no other material liabilities, encumbrances or contingent liabilities required to be disclosed which would materially affect the Net Worth as certified."
+  );
+  clauses.push(
+    "I understand that M/s Sikka Rastogi & Company has relied upon the information, confirmations and documents furnished by me and has not carried out an independent verification or valuation of the assets except to the extent considered appropriate."
+  );
+  clauses.push(
+    "I undertake to indemnify and keep indemnified M/s Sikka Rastogi & Company against any loss, claim, liability or consequence arising due to any incorrect, incomplete or misleading information furnished by me."
+  );
+
+  clauses.forEach(function (text, i) {
+    body.appendListItem((i + 1) + ". " + text).setGlyphType(DocumentApp.GlyphType.NUMBER);
+  });
+
+  body.appendParagraph("I request you to issue the Net Worth Certificate on the above basis.");
+  body.appendParagraph("For and on behalf of");
+  body.appendParagraph("");
+  body.appendParagraph("(Signature)");
+  body.appendParagraph("Name: " + certData.profile.fullName);
+  body.appendParagraph("PAN: " + (runtime.clientPan || "[TO BE ADDED]"));
+  body.appendParagraph("Date: " + formatDateShort(runtime.letterDate));
+  body.appendParagraph("Place: " + (runtime.place || ""));
+
+  body.appendPageBreak();
+  addScheduleOfAssets(body, certData);
+  addFirmFooterNote(body);
+
+  doc.saveAndClose();
+  return moveAndLink(doc, folder);
+}
+
+function addScheduleOfAssets(body, certData) {
+  var title = body.appendParagraph("Annexure A – Schedule of Assets as on " + formatDateLong(certData.profile.asOfDate));
+  title.setBold(true).setUnderline(true).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+
+  var table = body.appendTable();
+  var header = table.appendTableRow();
+  header.appendTableCell("S.No").setBold(true);
+  header.appendTableCell("Particulars").setBold(true);
+  header.appendTableCell("Basis / Source Document").setBold(true);
+  header.appendTableCell("Amount (INR)").setBold(true);
+
+  var sr = 1;
+  CATEGORY_ORDER.forEach(function (category) {
+    certData.categories[category].forEach(function (item) {
+      var row = table.appendTableRow();
+      row.appendTableCell(String(sr++));
+      row.appendTableCell(item.particulars);
+      row.appendTableCell(SOURCE_DOCUMENT_LABELS[item.section] || "Statement furnished by client");
+      row.appendTableCell(formatINR(item.amount));
+    });
+  });
+
+  var totalRow = table.appendTableRow();
+  totalRow.appendTableCell("");
+  totalRow.appendTableCell("Total").setBold(true);
+  totalRow.appendTableCell("");
+  totalRow.appendTableCell(formatINR(certData.totalAssets)).setBold(true);
+}

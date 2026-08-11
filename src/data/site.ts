@@ -26,6 +26,8 @@ export type Service = {
   title: string;
   summary: string;
   points: string[];
+  href?: string;
+  ctaLabel?: string;
 };
 
 export const services: Service[] = [
@@ -124,6 +126,20 @@ export const services: Service[] = [
       "Startup & MSME advisory",
       "Valuation & due diligence support",
     ],
+  },
+  {
+    slug: "net-worth-certificate",
+    title: "Net Worth Certificate",
+    summary:
+      "CA-certified statement of your total assets and liabilities — for visa, bank loan, GIFT City investment, tender or immigration purposes.",
+    points: [
+      "Certified by our partners",
+      "Covers domestic and foreign assets",
+      "For visa, loan, investment & tender needs",
+      "Simple online details submission",
+    ],
+    href: "/net-worth-certificate",
+    ctaLabel: "Fill Details Form",
   },
 ];
 

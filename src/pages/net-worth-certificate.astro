@@ -27,6 +27,13 @@ const whenNeeded = [
 
 const todayISO = new Date().toISOString().slice(0, 10);
 
+// Kept out of the repo (see .env / README) so it's not sitting in git
+// history or trivially discoverable by bots that scan public GitHub repos
+// for exposed Apps Script URLs. It still ends up in the built HTML either
+// way — a static site's client-side POST target can't be a true secret.
+const appsScriptUrl =
+  import.meta.env.APPS_SCRIPT_URL || "https://script.google.com/macros/s/YOUR_APPS_SCRIPT_DEPLOYMENT_ID/exec";
+
 const simpleAssets = [
   { name: "shares", label: "Shares and Securities" },
   { name: "mutualFunds", label: "Mutual Funds" },
@@ -98,35 +105,41 @@ const simpleAssets = [
       </div>
     </section>
 
-    <section class="section bg-white pt-0">
+    <section class="section border-t-4 border-accent bg-slate-50 pt-10">
       <div class="container max-w-3xl">
         <form
           id="nwc-form"
-          action="https://formspree.io/f/YOUR_NWC_FORM_ID"
+          action={appsScriptUrl}
           method="POST"
           data-fallback-email={firm.email}
           class="space-y-6"
         >
           <!-- Applicant details -->
           <div class="card">
-            <h2 class="mb-4 text-lg font-semibold text-navy">Applicant Details</h2>
+            <h2 class="mb-1 text-lg font-semibold text-navy">Applicant Details</h2>
+            <p class="mb-4 text-xs text-slate-500">Fields marked <span class="text-red-600">*</span> are required.</p>
             <div class="space-y-5">
               <div>
-                <label class="label" for="fullName">Full Name / Entity Name</label>
+                <label class="label label-required" for="fullName">Full Name / Entity Name</label>
                 <input class="input" id="fullName" name="fullName" type="text" required />
               </div>
               <div>
-                <label class="label" for="address">Address</label>
-                <textarea class="input" id="address" name="address" rows="2"></textarea>
+                <label class="label label-required" for="email">Email</label>
+                <input class="input" id="email" name="email" type="email" required />
               </div>
               <div>
-                <label class="label" for="purpose">Purpose of Certificate</label>
+                <label class="label label-required" for="address">Address</label>
+                <textarea class="input" id="address" name="address" rows="2" required></textarea>
+              </div>
+              <div>
+                <label class="label label-required" for="purpose">Purpose of Certificate</label>
                 <input
                   class="input"
                   id="purpose"
                   name="purpose"
                   type="text"
                   placeholder="e.g. Required for investment to be done in GIFT City"
+                  required
                 />
               </div>
             </div>
@@ -137,29 +150,29 @@ const simpleAssets = [
             <h2 class="mb-4 text-lg font-semibold text-navy">Certificate Details</h2>
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
-                <label class="label" for="asOfDate">Date as of which this certificate is required</label>
+                <label class="label label-required" for="asOfDate">Date as of which this certificate is required</label>
                 <input class="input" id="asOfDate" name="asOfDate" type="date" max={todayISO} required />
               </div>
               <div></div>
               <div>
-                <span class="label">Residential Status</span>
+                <span class="label label-required">Residential Status</span>
                 <div class="flex flex-wrap gap-4 pt-1">
                   <label class="flex items-center gap-2 text-sm text-slate-700">
                     <input type="radio" name="residentialStatus" value="Resident" required /> Resident
                   </label>
                   <label class="flex items-center gap-2 text-sm text-slate-700">
-                    <input type="radio" name="residentialStatus" value="Non-Resident" /> Non-Resident
+                    <input type="radio" name="residentialStatus" value="Non-Resident" required /> Non-Resident
                   </label>
                 </div>
               </div>
               <div>
-                <span class="label">Category</span>
+                <span class="label label-required">Category</span>
                 <div class="flex flex-wrap gap-4 pt-1">
                   <label class="flex items-center gap-2 text-sm text-slate-700">
                     <input type="radio" name="category" value="Individual" required /> Individual
                   </label>
                   <label class="flex items-center gap-2 text-sm text-slate-700">
-                    <input type="radio" name="category" value="Non-Individual" /> Non-Individual
+                    <input type="radio" name="category" value="Non-Individual" required /> Non-Individual
                   </label>
                 </div>
               </div>
@@ -475,17 +488,21 @@ const simpleAssets = [
       status.textContent = "";
 
       try {
-        const res = await fetch(form.action, {
+        // Google Apps Script Web Apps don't send CORS headers back, so the
+        // browser can't let us read the response (it comes back "opaque").
+        // mode: "no-cors" is what lets the POST go through at all in that
+        // case — we just can't inspect res.ok/res.status afterwards. If the
+        // request reaches Apps Script, it's already appended the row by the
+        // time this promise resolves; only a network failure throws here.
+        await fetch(form.action, {
           method: "POST",
+          mode: "no-cors",
           body: new FormData(form),
-          headers: { Accept: "application/json" },
         });
-        if (!res.ok) throw new Error("submission failed");
 
-        form.hidden = true;
-        status.className = "mt-4 rounded-xl bg-green-50 p-4 text-sm text-green-800";
-        status.textContent =
-          "Thank you — your details have been submitted. Our team will review them and get in touch to prepare your certificate.";
+        // alert() blocks until the user dismisses it — reload only happens after that.
+        window.alert("Thanks for submitting your details. We will get back to you shortly.");
+        window.location.reload();
       } catch {
         status.className = "mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800";
         status.textContent = `Something went wrong submitting the form. Please try again, or email your details to ${fallbackEmail}.`;

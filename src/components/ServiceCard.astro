@@ -1,9 +1,9 @@
 ---
 import Icon from "./Icon.astro";
 
-const { title, summary = "", points = [], id, icon } = Astro.props;
+const { title, summary = "", points = [], id, icon, href, ctaLabel } = Astro.props;
 ---
-<div class="card card-hover h-full" id={id}>
+<div class="card card-hover flex h-full flex-col" id={id}>
   {icon && (
     <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10 text-accent">
       <Icon name={icon} class="h-6 w-6" />
@@ -19,4 +19,7 @@ const { title, summary = "", points = [], id, icon } = Astro.props;
       </li>
     ))}
   </ul>
+  {href && (
+    <a href={href} class="btn btn-outline mt-4 self-start text-sm no-underline">{ctaLabel ?? "Learn more"}</a>
+  )}
 </div>

@@ -28,7 +28,7 @@ const featuredServices = services.slice(0, 6);
         <p class="lead mb-8 max-w-2xl">Full-service Chartered Accountancy support, under one roof.</p>
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {featuredServices.map((s) => (
-            <ServiceCard icon={s.slug} title={s.title} summary={s.summary} points={s.points} />
+            <ServiceCard icon={s.slug} title={s.title} summary={s.summary} points={s.points} href={s.href} ctaLabel={s.ctaLabel} />
           ))}
         </div>
         <div class="mt-8">
