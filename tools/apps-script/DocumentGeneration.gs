@@ -335,28 +335,79 @@ function formatDateShort(value) {
 }
 
 // ---- Google Doc builders ----
+//
+// IMPORTANT: DocumentApp carries the previous text run's style (bold,
+// italic, underline, color) forward into whatever gets appended next, the
+// same way typing in the Docs UI continues in whatever style the cursor is
+// currently in. Leaving an attribute "unset" does NOT mean "off" — it means
+// "whatever it last was." Every paragraph/list item below is therefore
+// built through styledParagraph()/styledListItem(), which explicitly sets
+// bold/italic/underline/color every single time, so nothing can leak from
+// one element into the next.
+
+function styledParagraph(body, text, opts) {
+  opts = opts || {};
+  var p = body.appendParagraph(text);
+  var t = p.editAsText();
+  t.setBold(!!opts.bold);
+  t.setItalic(!!opts.italic);
+  t.setUnderline(!!opts.underline);
+  t.setForegroundColor(opts.color || "#000000");
+  if (opts.fontSize) t.setFontSize(opts.fontSize);
+  if (opts.heading) p.setHeading(opts.heading);
+  if (opts.align) p.setAlignment(opts.align);
+  return p;
+}
+
+function styledListItem(body, text, opts) {
+  opts = opts || {};
+  var li = body.appendListItem(text);
+  var t = li.editAsText();
+  t.setBold(!!opts.bold);
+  t.setItalic(!!opts.italic);
+  t.setUnderline(!!opts.underline);
+  t.setForegroundColor(opts.color || "#000000");
+  li.setGlyphType(DocumentApp.GlyphType.NUMBER);
+  return li;
+}
 
 function addFirmHeader(body) {
-  var name = body.appendParagraph("SIKKA RASTOGI & COMPANY");
-  name.setHeading(DocumentApp.ParagraphHeading.HEADING1).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  var tagline = body.appendParagraph("Chartered Accountants");
-  tagline.setAlignment(DocumentApp.HorizontalAlignment.CENTER).setItalic(true);
+  styledParagraph(body, "SIKKA RASTOGI & COMPANY", {
+    bold: true,
+    heading: DocumentApp.ParagraphHeading.HEADING1,
+    align: DocumentApp.HorizontalAlignment.CENTER,
+  });
+  styledParagraph(body, "Chartered Accountants", {
+    italic: true,
+    align: DocumentApp.HorizontalAlignment.CENTER,
+  });
   body.appendHorizontalRule();
 }
 
-function addFirmFooterNote(body) {
-  body.appendParagraph("");
-  var footer = body.appendParagraph(
+// A real, repeating Docs footer (bottom of every page) rather than a
+// paragraph appended into the body flow — the latter only ever lands
+// wherever the content happens to end, not pinned to the page bottom.
+function addFirmFooter(doc) {
+  var footer = doc.addFooter();
+  var p = footer.appendParagraph(
     "201, Tower 30, Emaar Emerald Floors Premier, Sector-65, Gurugram, Haryana - 122001\n" +
       "Mobile: 9899160534, 9582061873  Email: sikkarastogicompany@gmail.com"
   );
-  footer.setAlignment(DocumentApp.HorizontalAlignment.CENTER).setFontSize(9);
+  var t = p.editAsText();
+  t.setBold(false);
+  t.setItalic(false);
+  t.setUnderline(false);
+  t.setForegroundColor("#666666");
+  t.setFontSize(9);
+  p.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
 }
 
 function addSubheading(body, text) {
-  var p = body.appendParagraph(text);
-  p.setHeading(DocumentApp.ParagraphHeading.HEADING3).editAsText().setUnderline(true);
-  return p;
+  return styledParagraph(body, text, {
+    bold: true,
+    underline: true,
+    heading: DocumentApp.ParagraphHeading.HEADING3,
+  });
 }
 
 function generateNetWorthCertificateDoc(certData, runtime, folder) {
@@ -365,18 +416,23 @@ function generateNetWorthCertificateDoc(certData, runtime, folder) {
   );
   var body = doc.getBody();
   body.clear();
+  addFirmFooter(doc);
 
   addFirmHeader(body);
 
   var isNRI = certData.profile.residentialStatus === "Non-Resident";
-  var title = body.appendParagraph(
-    "Independent Practitioner's Certificate on Net Wealth as at " + formatDateLong(certData.profile.asOfDate)
+  styledParagraph(
+    body,
+    "Independent Practitioner's Certificate on Net Wealth as at " + formatDateLong(certData.profile.asOfDate),
+    { bold: true, heading: DocumentApp.ParagraphHeading.HEADING2, align: DocumentApp.HorizontalAlignment.CENTER }
   );
-  title.setHeading(DocumentApp.ParagraphHeading.HEADING2).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  var toWhom = body.appendParagraph("To Whomsoever It May Concern");
-  toWhom.setBold(true).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  styledParagraph(body, "To Whomsoever It May Concern", {
+    bold: true,
+    align: DocumentApp.HorizontalAlignment.CENTER,
+  });
 
-  body.appendParagraph(
+  styledParagraph(
+    body,
     "This certificate is issued upon the request of " +
       runtime.requestorName +
       ", acting on behalf of " +
@@ -387,28 +443,39 @@ function generateNetWorthCertificateDoc(certData, runtime, folder) {
       runtime.clientAddress +
       ", for the purpose of " +
       certData.profile.purpose +
-      "."
+      ".",
+    {}
   );
 
   addSubheading(body, "Management's Responsibility");
-  body.appendParagraph(
+  styledParagraph(
+    body,
     "The preparation of the statement of net wealth of " +
       certData.profile.fullName +
       " as at " +
       formatDateLong(certData.profile.asOfDate) +
-      " (the 'Statement') is the responsibility of the client. This responsibility includes maintenance of supporting documentation, bank statements and other relevant evidence."
+      " (the 'Statement') is the responsibility of the client. This responsibility includes maintenance of supporting documentation, bank statements and other relevant evidence.",
+    {}
   );
 
   addSubheading(body, "Practitioner's Responsibility");
-  body.appendParagraph(
-    "Our responsibility is to issue this certificate based on the information and documents provided by the client for the financial statements as submitted."
+  styledParagraph(
+    body,
+    "Our responsibility is to issue this certificate based on the information and documents provided by the client for the financial statements as submitted.",
+    {}
   );
-  body.appendParagraph(
-    "We conducted our engagement in accordance with the Guidance Note on Reports or Certificates for Special Purposes issued by the Institute of Chartered Accountants of India (ICAI), which requires us to comply with the ethical requirements of the ICAI's Code of Ethics and applicable Standards on Quality Control (SQC 1). This engagement does not constitute an audit or review and hence, we do not express an audit opinion or review conclusion on the Statement."
+  styledParagraph(
+    body,
+    "We conducted our engagement in accordance with the Guidance Note on Reports or Certificates for Special Purposes issued by the Institute of Chartered Accountants of India (ICAI), which requires us to comply with the ethical requirements of the ICAI's Code of Ethics and applicable Standards on Quality Control (SQC 1). This engagement does not constitute an audit or review and hence, we do not express an audit opinion or review conclusion on the Statement.",
+    {}
   );
 
   addSubheading(body, "Basis of Information");
-  body.appendParagraph("The details of the net wealth are as under, based solely on information and documents submitted by the client:");
+  styledParagraph(
+    body,
+    "The details of the net wealth are as under, based solely on information and documents submitted by the client:",
+    {}
+  );
 
   var summary = body.appendTable();
   var summaryHeader = summary.appendTableRow();
@@ -432,65 +499,69 @@ function generateNetWorthCertificateDoc(certData, runtime, folder) {
   roundedRow.appendTableCell("Or Say (Rounded to nearest ₹100)");
   roundedRow.appendTableCell(formatINR(rounded));
 
-  body.appendParagraph(amountToIndianRupeesWords(certData.netWorth)).setItalic(true);
+  styledParagraph(body, amountToIndianRupeesWords(certData.netWorth), { italic: true });
 
   addSubheading(body, "Opinion");
-  body.appendParagraph(
+  styledParagraph(
+    body,
     "Based on our examination of the information and explanations provided, we hereby certify that the Net Wealth of " +
       certData.profile.fullName +
       " as on " +
       formatDateLong(certData.profile.asOfDate) +
       " amounts to " +
       amountToIndianRupeesWords(certData.netWorth) +
-      ". We have not conducted an audit or review and accordingly do not express any assurance or opinion on the accuracy, completeness, or fairness of the net wealth position stated above."
+      ". We have not conducted an audit or review and accordingly do not express any assurance or opinion on the accuracy, completeness, or fairness of the net wealth position stated above.",
+    {}
   );
 
   addSubheading(body, "Restriction on Use");
-  body.appendParagraph(
+  styledParagraph(
+    body,
     "This certificate is addressed to and provided for the exclusive use of " +
       runtime.requestorName +
       " for " +
       certData.profile.fullName +
       " for " +
       certData.profile.purpose +
-      ". It should not be used for any other purpose or disclosed to any other person without our prior written consent."
+      ". It should not be used for any other purpose or disclosed to any other person without our prior written consent.",
+    {}
   );
 
-  body.appendParagraph("");
-  body.appendParagraph("For Sikka Rastogi & Company").setBold(true);
-  body.appendParagraph("FRN: " + FIRM_FRN);
-  body.appendParagraph("Chartered Accountants");
-  body.appendParagraph("");
-  body.appendParagraph("");
-  body.appendParagraph("(" + runtime.signingPartnerName + ")").setBold(true);
-  body.appendParagraph("Membership No.: " + runtime.signingPartnerMembership).setBold(true);
-  body.appendParagraph("Partner").setBold(true);
-  body.appendParagraph("Place and Date: " + runtime.place + ", " + formatDateShort(runtime.signDate)).setBold(true);
-  body.appendParagraph("UDIN: " + (runtime.udin || "[TO BE UPDATED]")).setBold(true);
-  body.appendParagraph(
-    "Enclosure: Statement of Net Wealth of " + certData.profile.fullName + " as on " + formatDateLong(certData.profile.asOfDate)
-  ).setItalic(true);
-
-  addFirmFooterNote(body);
+  styledParagraph(body, "", {});
+  styledParagraph(body, "For Sikka Rastogi & Company", { bold: true });
+  styledParagraph(body, "FRN: " + FIRM_FRN, {});
+  styledParagraph(body, "Chartered Accountants", {});
+  styledParagraph(body, "", {});
+  styledParagraph(body, "", {});
+  styledParagraph(body, "(" + runtime.signingPartnerName + ")", { bold: true });
+  styledParagraph(body, "Membership No.: " + runtime.signingPartnerMembership, { bold: true });
+  styledParagraph(body, "Partner", { bold: true });
+  styledParagraph(body, "Place and Date: " + runtime.place + ", " + formatDateShort(runtime.signDate), { bold: true });
+  styledParagraph(body, "UDIN: " + (runtime.udin || "[TO BE UPDATED]"), { bold: true });
+  styledParagraph(
+    body,
+    "Enclosure: Statement of Net Wealth of " + certData.profile.fullName + " as on " + formatDateLong(certData.profile.asOfDate),
+    { italic: true }
+  );
 
   body.appendPageBreak();
   addStatementOfNetWealth(body, certData);
-  addFirmFooterNote(body);
 
   doc.saveAndClose();
   return moveAndLink(doc, folder);
 }
 
 function addStatementOfNetWealth(body, certData) {
-  var title = body.appendParagraph(
-    "Statement of Net Wealth of " + certData.profile.fullName + " as at " + formatDateLong(certData.profile.asOfDate)
+  styledParagraph(
+    body,
+    "Statement of Net Wealth of " + certData.profile.fullName + " as at " + formatDateLong(certData.profile.asOfDate),
+    { bold: true, underline: true }
   );
-  title.setBold(true).setUnderline(true);
 
   CATEGORY_ORDER.forEach(function (category) {
     var items = certData.categories[category];
     if (!items.length) return;
-    body.appendParagraph(category).setBold(true);
+    styledParagraph(body, category, { bold: true });
     var table = body.appendTable();
     var header = table.appendTableRow();
     header.appendTableCell("Sr.").setBold(true);
@@ -510,11 +581,11 @@ function addStatementOfNetWealth(body, certData) {
     totalRow.appendTableCell("");
     totalRow.appendTableCell("Total — " + category).setBold(true);
     totalRow.appendTableCell(formatINR(certData.totals[category])).setBold(true);
-    body.appendParagraph("");
+    styledParagraph(body, "", {});
   });
 
   if (certData.liabilities.length) {
-    body.appendParagraph("Liabilities").setBold(true);
+    styledParagraph(body, "Liabilities", { bold: true });
     var liabTable = body.appendTable();
     var liabHeader = liabTable.appendTableRow();
     liabHeader.appendTableCell("Sr.").setBold(true);
@@ -530,7 +601,7 @@ function addStatementOfNetWealth(body, certData) {
     liabTotalRow.appendTableCell("");
     liabTotalRow.appendTableCell("Total — Liabilities").setBold(true);
     liabTotalRow.appendTableCell(formatINR(certData.totalLiabilities)).setBold(true);
-    body.appendParagraph("");
+    styledParagraph(body, "", {});
   }
 
   var grandTable = body.appendTable();
@@ -541,7 +612,7 @@ function addStatementOfNetWealth(body, certData) {
   netRow.appendTableCell("Net Wealth").setBold(true);
   netRow.appendTableCell(formatINR(certData.netWorth)).setBold(true);
 
-  body.appendParagraph(amountToIndianRupeesWords(certData.netWorth)).setItalic(true);
+  styledParagraph(body, amountToIndianRupeesWords(certData.netWorth), { italic: true });
 }
 
 function generateConfirmationLetterDoc(certData, runtime, folder) {
@@ -550,25 +621,30 @@ function generateConfirmationLetterDoc(certData, runtime, folder) {
   );
   var body = doc.getBody();
   body.clear();
+  addFirmFooter(doc);
 
-  var title = body.appendParagraph("CLIENT CONFIRMATION CUM REPRESENTATION LETTER");
-  title.setBold(true).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  body
-    .appendParagraph("[Auto-generated draft from submitted details — review before sending to client for signature.]")
-    .setItalic(true)
-    .setForegroundColor("#999999");
-  body.appendParagraph("Date: " + formatDateShort(runtime.letterDate));
-  body.appendParagraph("To,");
-  body.appendParagraph("M/s Sikka Rastogi & Company");
-  body.appendParagraph("Chartered Accountants");
-  body.appendParagraph("Subject: Confirmation of Information for Issuance of Net Worth Certificate").setBold(true);
+  styledParagraph(body, "CLIENT CONFIRMATION CUM REPRESENTATION LETTER", {
+    bold: true,
+    align: DocumentApp.HorizontalAlignment.CENTER,
+  });
+  styledParagraph(body, "[Auto-generated draft from submitted details — review before sending to client for signature.]", {
+    italic: true,
+    color: "#999999",
+  });
+  styledParagraph(body, "Date: " + formatDateShort(runtime.letterDate), {});
+  styledParagraph(body, "To,", {});
+  styledParagraph(body, "M/s Sikka Rastogi & Company", {});
+  styledParagraph(body, "Chartered Accountants", {});
+  styledParagraph(body, "Subject: Confirmation of Information for Issuance of Net Worth Certificate", { bold: true });
 
-  body.appendParagraph(
+  styledParagraph(
+    body,
     "I hereby confirm and declare that the information and documents furnished by me for issuance of the Net Worth Certificate as on " +
       formatDateLong(certData.profile.asOfDate) +
-      " are true, complete and correct to the best of my knowledge and belief."
+      " are true, complete and correct to the best of my knowledge and belief.",
+    {}
   );
-  body.appendParagraph("I further confirm the following:");
+  styledParagraph(body, "I further confirm the following:", {});
 
   var isNRI = certData.profile.residentialStatus === "Non-Resident";
   var clauses = [];
@@ -617,30 +693,33 @@ function generateConfirmationLetterDoc(certData, runtime, folder) {
     "I undertake to indemnify and keep indemnified M/s Sikka Rastogi & Company against any loss, claim, liability or consequence arising due to any incorrect, incomplete or misleading information furnished by me."
   );
 
-  clauses.forEach(function (text, i) {
-    body.appendListItem((i + 1) + ". " + text).setGlyphType(DocumentApp.GlyphType.NUMBER);
+  // No manual "1. " prefix — appendListItem + GlyphType.NUMBER already numbers these.
+  clauses.forEach(function (text) {
+    styledListItem(body, text, {});
   });
 
-  body.appendParagraph("I request you to issue the Net Worth Certificate on the above basis.");
-  body.appendParagraph("For and on behalf of");
-  body.appendParagraph("");
-  body.appendParagraph("(Signature)");
-  body.appendParagraph("Name: " + certData.profile.fullName);
-  body.appendParagraph("PAN: " + (runtime.clientPan || "[TO BE ADDED]"));
-  body.appendParagraph("Date: " + formatDateShort(runtime.letterDate));
-  body.appendParagraph("Place: " + (runtime.place || ""));
+  styledParagraph(body, "I request you to issue the Net Worth Certificate on the above basis.", {});
+  styledParagraph(body, "For and on behalf of", {});
+  styledParagraph(body, "", {});
+  styledParagraph(body, "(Signature)", {});
+  styledParagraph(body, "Name: " + certData.profile.fullName, {});
+  styledParagraph(body, "PAN: " + (runtime.clientPan || "[TO BE ADDED]"), {});
+  styledParagraph(body, "Date: " + formatDateShort(runtime.letterDate), {});
+  styledParagraph(body, "Place: " + (runtime.place || ""), {});
 
   body.appendPageBreak();
   addScheduleOfAssets(body, certData);
-  addFirmFooterNote(body);
 
   doc.saveAndClose();
   return moveAndLink(doc, folder);
 }
 
 function addScheduleOfAssets(body, certData) {
-  var title = body.appendParagraph("Annexure A – Schedule of Assets as on " + formatDateLong(certData.profile.asOfDate));
-  title.setBold(true).setUnderline(true).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  styledParagraph(body, "Annexure A – Schedule of Assets as on " + formatDateLong(certData.profile.asOfDate), {
+    bold: true,
+    underline: true,
+    align: DocumentApp.HorizontalAlignment.CENTER,
+  });
 
   var table = body.appendTable();
   var header = table.appendTableRow();
