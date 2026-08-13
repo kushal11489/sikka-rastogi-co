@@ -225,7 +225,9 @@ function buildCertificateData(submissionId, exchangeRates) {
     var description = r[idx["Description"]];
     var currency = r[idx["Currency"]];
     var amount = r[idx["Amount"]];
-    if (amount === "" || amount === null || amount === undefined) return;
+    // Blank AND zero-value entries are both treated as "not provided" — no
+    // line item, no category heading, nothing shown in either document.
+    if (amount === "" || amount === null || amount === undefined || Number(amount) === 0) return;
 
     var inrAmount = Number(amount);
     if (currency && currency !== "INR") {
@@ -337,13 +339,15 @@ function formatDateShort(value) {
 // ---- Google Doc builders ----
 //
 // IMPORTANT: DocumentApp carries the previous text run's style (bold,
-// italic, underline, color) forward into whatever gets appended next, the
-// same way typing in the Docs UI continues in whatever style the cursor is
-// currently in. Leaving an attribute "unset" does NOT mean "off" — it means
-// "whatever it last was." Every paragraph/list item below is therefore
-// built through styledParagraph()/styledListItem(), which explicitly sets
+// italic, underline, color) forward into whatever gets appended next —
+// paragraphs, list items AND table cells alike — the same way typing in the
+// Docs UI continues in whatever style the cursor is currently in. Leaving an
+// attribute "unset" does NOT mean "off" — it means "whatever it last was."
+// Every paragraph/list item/table cell below is therefore built through
+// styledParagraph()/styledListItem()/tableCell(), which explicitly set
 // bold/italic/underline/color every single time, so nothing can leak from
-// one element into the next.
+// one element into the next (e.g. an underlined heading bleeding underline
+// into the table that follows it).
 
 function styledParagraph(body, text, opts) {
   opts = opts || {};
@@ -369,6 +373,16 @@ function styledListItem(body, text, opts) {
   t.setForegroundColor(opts.color || "#000000");
   li.setGlyphType(DocumentApp.GlyphType.NUMBER);
   return li;
+}
+
+// Same explicit-style-every-time treatment for table cells.
+function tableCell(row, text, opts) {
+  opts = opts || {};
+  var cell = row.appendTableCell(text);
+  cell.setBold(!!opts.bold);
+  cell.setItalic(!!opts.italic);
+  cell.setUnderline(!!opts.underline);
+  return cell;
 }
 
 function addFirmHeader(body) {
@@ -479,25 +493,26 @@ function generateNetWorthCertificateDoc(certData, runtime, folder) {
 
   var summary = body.appendTable();
   var summaryHeader = summary.appendTableRow();
-  summaryHeader.appendTableCell("Particulars").setBold(true);
-  summaryHeader.appendTableCell("Amount (₹)").setBold(true);
+  tableCell(summaryHeader, "Particulars", { bold: true });
+  tableCell(summaryHeader, "Amount (₹)", { bold: true });
   CATEGORY_ORDER.forEach(function (cat) {
+    if (!certData.totals[cat]) return;
     var row = summary.appendTableRow();
-    row.appendTableCell(cat);
-    row.appendTableCell(formatINR(certData.totals[cat]));
+    tableCell(row, cat, {});
+    tableCell(row, formatINR(certData.totals[cat]), {});
   });
-  if (certData.totalLiabilities > 0) {
-    var liabRow = summary.appendTableRow();
-    liabRow.appendTableCell("Less: Liabilities");
-    liabRow.appendTableCell("(" + formatINR(certData.totalLiabilities) + ")");
-  }
+  // Unlike the category rows above, this one always shows — even at ₹0 — so
+  // the certificate always states the liabilities position explicitly.
+  var liabRow = summary.appendTableRow();
+  tableCell(liabRow, "Less: Liabilities", {});
+  tableCell(liabRow, "(" + formatINR(certData.totalLiabilities) + ")", {});
   var netRow = summary.appendTableRow();
-  netRow.appendTableCell("NET WEALTH").setBold(true);
-  netRow.appendTableCell(formatINR(certData.netWorth)).setBold(true);
+  tableCell(netRow, "NET WEALTH", { bold: true });
+  tableCell(netRow, formatINR(certData.netWorth), { bold: true });
   var rounded = Math.round(certData.netWorth / 100) * 100;
   var roundedRow = summary.appendTableRow();
-  roundedRow.appendTableCell("Or Say (Rounded to nearest ₹100)");
-  roundedRow.appendTableCell(formatINR(rounded));
+  tableCell(roundedRow, "Or Say (Rounded to nearest ₹100)", {});
+  tableCell(roundedRow, formatINR(rounded), {});
 
   styledParagraph(body, amountToIndianRupeesWords(certData.netWorth), { italic: true });
 
@@ -564,57 +579,57 @@ function addStatementOfNetWealth(body, certData) {
     styledParagraph(body, category, { bold: true });
     var table = body.appendTable();
     var header = table.appendTableRow();
-    header.appendTableCell("Sr.").setBold(true);
-    header.appendTableCell("Particulars").setBold(true);
-    header.appendTableCell("Amount (₹)").setBold(true);
+    tableCell(header, "Sr.", { bold: true });
+    tableCell(header, "Particulars", { bold: true });
+    tableCell(header, "Amount (₹)", { bold: true });
     items.forEach(function (item, i) {
       var row = table.appendTableRow();
-      row.appendTableCell(String(i + 1));
+      tableCell(row, String(i + 1), {});
       var cellText = item.particulars;
       if (item.currency !== "INR") {
         cellText += " (" + item.originalAmount.toLocaleString() + " " + item.currency + ")";
       }
-      row.appendTableCell(cellText);
-      row.appendTableCell(formatINR(item.amount));
+      tableCell(row, cellText, {});
+      tableCell(row, formatINR(item.amount), {});
     });
     var totalRow = table.appendTableRow();
-    totalRow.appendTableCell("");
-    totalRow.appendTableCell("Total — " + category).setBold(true);
-    totalRow.appendTableCell(formatINR(certData.totals[category])).setBold(true);
+    tableCell(totalRow, "", {});
+    tableCell(totalRow, "Total — " + category, { bold: true });
+    tableCell(totalRow, formatINR(certData.totals[category]), { bold: true });
     styledParagraph(body, "", {});
   });
 
   // Total Assets — right after the asset categories, before liabilities.
   var totalAssetsTable = body.appendTable();
   var totalAssetsRow = totalAssetsTable.appendTableRow();
-  totalAssetsRow.appendTableCell("Total Assets").setBold(true);
-  totalAssetsRow.appendTableCell(formatINR(certData.totalAssets)).setBold(true);
+  tableCell(totalAssetsRow, "Total Assets", { bold: true });
+  tableCell(totalAssetsRow, formatINR(certData.totalAssets), { bold: true });
   styledParagraph(body, "", {});
 
   if (certData.liabilities.length) {
     styledParagraph(body, "Liabilities", { bold: true });
     var liabTable = body.appendTable();
     var liabHeader = liabTable.appendTableRow();
-    liabHeader.appendTableCell("Sr.").setBold(true);
-    liabHeader.appendTableCell("Particulars").setBold(true);
-    liabHeader.appendTableCell("Amount (₹)").setBold(true);
+    tableCell(liabHeader, "Sr.", { bold: true });
+    tableCell(liabHeader, "Particulars", { bold: true });
+    tableCell(liabHeader, "Amount (₹)", { bold: true });
     certData.liabilities.forEach(function (item, i) {
       var row = liabTable.appendTableRow();
-      row.appendTableCell(String(i + 1));
-      row.appendTableCell(item.particulars);
-      row.appendTableCell(formatINR(item.amount));
+      tableCell(row, String(i + 1), {});
+      tableCell(row, item.particulars, {});
+      tableCell(row, formatINR(item.amount), {});
     });
     var liabTotalRow = liabTable.appendTableRow();
-    liabTotalRow.appendTableCell("");
-    liabTotalRow.appendTableCell("Total — Liabilities").setBold(true);
-    liabTotalRow.appendTableCell(formatINR(certData.totalLiabilities)).setBold(true);
+    tableCell(liabTotalRow, "", {});
+    tableCell(liabTotalRow, "Total — Liabilities", { bold: true });
+    tableCell(liabTotalRow, formatINR(certData.totalLiabilities), { bold: true });
     styledParagraph(body, "", {});
   }
 
   var netTable = body.appendTable();
   var netRow = netTable.appendTableRow();
-  netRow.appendTableCell("Net Wealth").setBold(true);
-  netRow.appendTableCell(formatINR(certData.netWorth)).setBold(true);
+  tableCell(netRow, "Net Wealth", { bold: true });
+  tableCell(netRow, formatINR(certData.netWorth), { bold: true });
 
   styledParagraph(body, amountToIndianRupeesWords(certData.netWorth), { italic: true });
 }
@@ -630,10 +645,6 @@ function generateConfirmationLetterDoc(certData, runtime, folder) {
   styledParagraph(body, "CLIENT CONFIRMATION CUM REPRESENTATION LETTER", {
     bold: true,
     align: DocumentApp.HorizontalAlignment.CENTER,
-  });
-  styledParagraph(body, "[Auto-generated draft from submitted details — review before sending to client for signature.]", {
-    italic: true,
-    color: "#999999",
   });
   styledParagraph(body, "Date: " + formatDateShort(runtime.letterDate), {});
   styledParagraph(body, "To,", {});
@@ -730,27 +741,27 @@ function addScheduleOfAssets(body, certData) {
 
   var table = body.appendTable();
   var header = table.appendTableRow();
-  header.appendTableCell("S.No").setBold(true);
-  header.appendTableCell("Particulars").setBold(true);
-  header.appendTableCell("Basis / Source Document").setBold(true);
-  header.appendTableCell("Amount (INR)").setBold(true);
+  tableCell(header, "S.No", { bold: true });
+  tableCell(header, "Particulars", { bold: true });
+  tableCell(header, "Basis / Source Document", { bold: true });
+  tableCell(header, "Amount (INR)", { bold: true });
 
   var sr = 1;
   CATEGORY_ORDER.forEach(function (category) {
     certData.categories[category].forEach(function (item) {
       var row = table.appendTableRow();
-      row.appendTableCell(String(sr++));
-      row.appendTableCell(item.particulars);
-      row.appendTableCell(SOURCE_DOCUMENT_LABELS[item.section] || "Statement furnished by client");
-      row.appendTableCell(formatINR(item.amount));
+      tableCell(row, String(sr++), {});
+      tableCell(row, item.particulars, {});
+      tableCell(row, SOURCE_DOCUMENT_LABELS[item.section] || "Statement furnished by client", {});
+      tableCell(row, formatINR(item.amount), {});
     });
   });
 
   var totalRow = table.appendTableRow();
-  totalRow.appendTableCell("");
-  totalRow.appendTableCell("Total Assets").setBold(true);
-  totalRow.appendTableCell("");
-  totalRow.appendTableCell(formatINR(certData.totalAssets)).setBold(true);
+  tableCell(totalRow, "", {});
+  tableCell(totalRow, "Total Assets", { bold: true });
+  tableCell(totalRow, "", {});
+  tableCell(totalRow, formatINR(certData.totalAssets), { bold: true });
 
   if (certData.liabilities.length) {
     styledParagraph(body, "", {});
@@ -762,29 +773,23 @@ function addScheduleOfAssets(body, certData) {
 
     var liabTable = body.appendTable();
     var liabHeader = liabTable.appendTableRow();
-    liabHeader.appendTableCell("S.No").setBold(true);
-    liabHeader.appendTableCell("Particulars").setBold(true);
-    liabHeader.appendTableCell("Basis / Source Document").setBold(true);
-    liabHeader.appendTableCell("Amount (INR)").setBold(true);
+    tableCell(liabHeader, "S.No", { bold: true });
+    tableCell(liabHeader, "Particulars", { bold: true });
+    tableCell(liabHeader, "Basis / Source Document", { bold: true });
+    tableCell(liabHeader, "Amount (INR)", { bold: true });
 
     certData.liabilities.forEach(function (item, i) {
       var row = liabTable.appendTableRow();
-      row.appendTableCell(String(i + 1));
-      row.appendTableCell(item.particulars);
-      row.appendTableCell(SOURCE_DOCUMENT_LABELS[item.section] || "Statement furnished by client");
-      row.appendTableCell(formatINR(item.amount));
+      tableCell(row, String(i + 1), {});
+      tableCell(row, item.particulars, {});
+      tableCell(row, SOURCE_DOCUMENT_LABELS[item.section] || "Statement furnished by client", {});
+      tableCell(row, formatINR(item.amount), {});
     });
 
     var liabTotalRow = liabTable.appendTableRow();
-    liabTotalRow.appendTableCell("");
-    liabTotalRow.appendTableCell("Total Liabilities").setBold(true);
-    liabTotalRow.appendTableCell("");
-    liabTotalRow.appendTableCell(formatINR(certData.totalLiabilities)).setBold(true);
-
-    styledParagraph(body, "", {});
-    var netTable = body.appendTable();
-    var netRow = netTable.appendTableRow();
-    netRow.appendTableCell("Net Worth").setBold(true);
-    netRow.appendTableCell(formatINR(certData.netWorth)).setBold(true);
+    tableCell(liabTotalRow, "", {});
+    tableCell(liabTotalRow, "Total Liabilities", { bold: true });
+    tableCell(liabTotalRow, "", {});
+    tableCell(liabTotalRow, formatINR(certData.totalLiabilities), { bold: true });
   }
 }
