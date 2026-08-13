@@ -14,9 +14,13 @@ npm run preview   # preview the production build locally
 
 ## Structure
 
-- `src/pages` — routes (`/`, `/about`, `/services`, `/team`, `/insights`, `/contact`, `/privacy`, `/terms`)
+- `src/pages` — routes (`/`, `/about`, `/services`, `/team`, `/insights`, `/forms-and-formats`, `/contact`, `/privacy`, `/terms`)
 - `src/content/blog` — Insights articles (Markdown, via Astro Content Collections)
 - `src/data/site.ts` — firm details, services, partners (single source of truth)
+- `src/data/formsAndFormats.ts` — Forms & Formats page content: categories (Income Tax, GST,
+  Company Law, FEMA, Trust, Others), each with checklist items and optional file downloads.
+  To add a downloadable format: drop the file in `public/downloads/<category>/<file>`, then add
+  a `{ label, url: "/downloads/<category>/<file>" }` entry to that item's `downloads` array.
 - `src/components`, `src/layouts` — shared UI
 
 ## Remaining TODOs

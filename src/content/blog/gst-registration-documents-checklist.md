@@ -1,53 +1,78 @@
 ---
 title: "Documents Required for GST Registration in India: A Complete Checklist"
-description: "A practical, up-to-date checklist of documents and steps needed to register for GST in India, for proprietorships, partnerships, LLPs and companies."
+description: "Our complete document checklist for new GST registration in India — separately for proprietorships, partnership firms, LLPs and companies."
 pubDate: 2026-08-05
+updatedDate: 2026-08-13
 tags: ["GST", "Registration", "Compliance"]
 ---
 
 Registering for GST is usually the first compliance step for any new business in
 India. The process itself is done online through the GST portal, but most delays
-happen because the required documents aren't ready upfront. Here's what you need,
-organised by business type.
+happen because the required documents aren't ready upfront. Here's the exact
+checklist we use with clients, organised by business type.
 
-## Documents common to every business type
+## Proprietorship concern
 
-- PAN card of the business (or of the proprietor, for a proprietorship)
-- Proof of business address — electricity bill, property tax receipt, or rent/lease
-  agreement along with a No Objection Certificate (NOC) from the owner if the
-  premises is rented
-- Bank account proof — a cancelled cheque, bank statement, or the first page of
-  the passbook showing the account number, IFSC and branch details
-- Passport-size photograph(s) of the proprietor/partners/directors
-- A valid mobile number and email address for OTP verification during registration
+1. PAN card of the proprietor
+2. Aadhaar card of the proprietor
+3. Driving licence / passport of the proprietor
+4. Photograph of the proprietor
+5. Valid email ID
+6. Valid mobile number
+7. Bank statement
+8. Product list
+9. Nature of business
+10. Office address proof — rent deed / electricity bill / telephone bill
 
-## Proprietorship
+## Partnership firm
 
-- PAN and Aadhaar of the proprietor
-- Business address proof as above
+1. PAN card of partners
+2. PAN of the firm
+3. Aadhaar card of partners
+4. Driving licence / passport of partners
+5. Photographs of partners
+6. Email IDs and mobile numbers of all partners
+7. Bank statement
+8. Product list
+9. Nature of business
+10. Office address proof — rent deed / electricity bill / telephone bill
+11. Digital signature
 
-## Partnership firm (including LLP)
+**If it's a partnership firm, additionally:**
+- Partnership deed
+- Authorisation letter (we can share the format)
 
-- Partnership deed (or LLP incorporation certificate for an LLP)
-- PAN of the firm/LLP
-- PAN and address proof of all partners
-- Authorisation letter or board resolution authorising a partner as the primary
-  signatory
+**If it's an LLP (Limited Liability Partnership), additionally:**
+- LLP deed
+- DIN numbers
+- Authorisation letter
+- Certificate of Incorporation
 
-## Private limited / public limited company
+## Company
 
-- Certificate of Incorporation from the Ministry of Corporate Affairs
-- Company PAN
-- Memorandum of Association (MoA) and Articles of Association (AoA)
-- PAN and address proof of all directors
-- Board resolution authorising a director as the primary signatory
-- Digital Signature Certificate (DSC) of the authorised signatory
+1. PAN card of directors
+2. PAN of the company
+3. Aadhaar card of directors
+4. Driving licence / passport of directors
+5. Photographs of directors
+6. Valid email ID
+7. Valid mobile number
+8. Bank statement of the company
+9. Product list
+10. Nature of business
+11. Office address proof — rent deed / electricity bill / telephone bill
+12. Digital signature
+
+**If it's a private limited company, additionally:**
+- Certificate of Incorporation
+- DIN of directors
+- Board resolution
 
 ## A few things that commonly cause delays
 
 - **Address proof mismatch.** The name on the electricity bill or rent agreement
   should match the details entered in the application, and a rented premises
-  needs a signed NOC from the landlord.
+  needs a signed authorisation/NOC from the landlord.
 - **Inactive PAN or Aadhaar-PAN linkage issues.** These are checked automatically
   during verification and can stall an application.
 - **Incorrect business activity/HSN or SAC codes.** Choosing codes that don't
@@ -68,7 +93,8 @@ specific situation, and if so, on what timeline.
 We handle GST registration end-to-end — reviewing your documents, filing the
 application, responding to any department queries, and setting you up for
 ongoing monthly/quarterly return filing once registered. See our
-[GST Compliance & Advisory](/services#gst) service for details.
+[GST Compliance & Advisory](/services#gst) service for details, or find this
+checklist alongside others on our [Forms & Formats](/forms-and-formats#gst) page.
 
 ---
 
@@ -87,5 +113,5 @@ Generally yes — GST registration is state-specific, so a business with a
 physical presence (an office, warehouse, or place of business) in multiple
 states typically needs a separate registration in each state.
 
-Have a specific situation you'd like reviewed? [Get in touch](/contact) and
-we'll walk you through it.
+Have your documents ready and want to get started, or not sure which list
+applies to you? [Get in touch](/contact) and we'll walk you through it.

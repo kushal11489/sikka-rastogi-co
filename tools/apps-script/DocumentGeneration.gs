@@ -584,6 +584,13 @@ function addStatementOfNetWealth(body, certData) {
     styledParagraph(body, "", {});
   });
 
+  // Total Assets — right after the asset categories, before liabilities.
+  var totalAssetsTable = body.appendTable();
+  var totalAssetsRow = totalAssetsTable.appendTableRow();
+  totalAssetsRow.appendTableCell("Total Assets").setBold(true);
+  totalAssetsRow.appendTableCell(formatINR(certData.totalAssets)).setBold(true);
+  styledParagraph(body, "", {});
+
   if (certData.liabilities.length) {
     styledParagraph(body, "Liabilities", { bold: true });
     var liabTable = body.appendTable();
@@ -604,11 +611,8 @@ function addStatementOfNetWealth(body, certData) {
     styledParagraph(body, "", {});
   }
 
-  var grandTable = body.appendTable();
-  var totalAssetsRow = grandTable.appendTableRow();
-  totalAssetsRow.appendTableCell("Total Assets").setBold(true);
-  totalAssetsRow.appendTableCell(formatINR(certData.totalAssets)).setBold(true);
-  var netRow = grandTable.appendTableRow();
+  var netTable = body.appendTable();
+  var netRow = netTable.appendTableRow();
   netRow.appendTableCell("Net Wealth").setBold(true);
   netRow.appendTableCell(formatINR(certData.netWorth)).setBold(true);
 
@@ -659,7 +663,10 @@ function generateConfirmationLetterDoc(certData, runtime, folder) {
       : "That I am a Resident of India as per the provisions of the Income-tax Act, 1961, as on the Valuation Date."
   );
   clauses.push(
-    "That the assets considered for the purpose of this certificate, together with their values as on the Valuation Date, are set out in the Schedule of Assets at Annexure A, which forms an integral part of this letter."
+    "That the assets considered for the purpose of this certificate, together with their values as on the Valuation Date, are set out in the Schedule of Assets at Annexure A" +
+      (certData.liabilities.length
+        ? ", and the liabilities considered are set out in the Schedule of Liabilities at Annexure B, which together form an integral part of this letter."
+        : ", which forms an integral part of this letter.")
   );
   // One confirmation clause per asset and per liability, generated from the
   // Sheet data — generic, standard-practice source-document wording (see
@@ -741,7 +748,43 @@ function addScheduleOfAssets(body, certData) {
 
   var totalRow = table.appendTableRow();
   totalRow.appendTableCell("");
-  totalRow.appendTableCell("Total").setBold(true);
+  totalRow.appendTableCell("Total Assets").setBold(true);
   totalRow.appendTableCell("");
   totalRow.appendTableCell(formatINR(certData.totalAssets)).setBold(true);
+
+  if (certData.liabilities.length) {
+    styledParagraph(body, "", {});
+    styledParagraph(body, "Annexure B – Schedule of Liabilities as on " + formatDateLong(certData.profile.asOfDate), {
+      bold: true,
+      underline: true,
+      align: DocumentApp.HorizontalAlignment.CENTER,
+    });
+
+    var liabTable = body.appendTable();
+    var liabHeader = liabTable.appendTableRow();
+    liabHeader.appendTableCell("S.No").setBold(true);
+    liabHeader.appendTableCell("Particulars").setBold(true);
+    liabHeader.appendTableCell("Basis / Source Document").setBold(true);
+    liabHeader.appendTableCell("Amount (INR)").setBold(true);
+
+    certData.liabilities.forEach(function (item, i) {
+      var row = liabTable.appendTableRow();
+      row.appendTableCell(String(i + 1));
+      row.appendTableCell(item.particulars);
+      row.appendTableCell(SOURCE_DOCUMENT_LABELS[item.section] || "Statement furnished by client");
+      row.appendTableCell(formatINR(item.amount));
+    });
+
+    var liabTotalRow = liabTable.appendTableRow();
+    liabTotalRow.appendTableCell("");
+    liabTotalRow.appendTableCell("Total Liabilities").setBold(true);
+    liabTotalRow.appendTableCell("");
+    liabTotalRow.appendTableCell(formatINR(certData.totalLiabilities)).setBold(true);
+
+    styledParagraph(body, "", {});
+    var netTable = body.appendTable();
+    var netRow = netTable.appendTableRow();
+    netRow.appendTableCell("Net Worth").setBold(true);
+    netRow.appendTableCell(formatINR(certData.netWorth)).setBold(true);
+  }
 }

@@ -53,13 +53,15 @@ function indianNumberToWords(num) {
 }
 
 function amountToIndianRupeesWords(amount) {
+  var isNegative = amount < 0;
+  amount = Math.abs(amount);
   var rupees = Math.floor(amount);
   var paise = Math.round((amount - rupees) * 100);
   if (paise === 100) {
     rupees += 1;
     paise = 0;
   }
-  var words = "Rupees " + indianNumberToWords(rupees);
+  var words = "Rupees " + (isNegative ? "Minus " : "") + indianNumberToWords(rupees);
   if (paise > 0) {
     words += " and " + wordsBelow100(paise) + " Paise";
   }

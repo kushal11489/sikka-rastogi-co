@@ -7,6 +7,7 @@ const navItems = [
   { href: "/services", label: "Services" },
   { href: "/team", label: "Team" },
   { href: "/insights", label: "Insights" },
+  { href: "/forms-and-formats", label: "Forms & Formats" },
 ];
 
 const currentPath = new URL(Astro.request.url).pathname.replace(/\/+$/, "") || "/";
@@ -21,7 +22,7 @@ const currentPath = new URL(Astro.request.url).pathname.replace(/\/+$/, "") || "
       </span>
     </a>
 
-    <nav class="hidden gap-5 lg:flex lg:items-center">
+    <nav class="hidden gap-4 lg:flex lg:items-center">
       {navItems.map((item) => {
         const isActive = currentPath === item.href.replace(/\/+$/, "") || (item.href === "/" && currentPath === "/");
         return (
