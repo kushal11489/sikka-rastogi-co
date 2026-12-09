@@ -23,17 +23,20 @@ const ribbonMenus = catalogCategories.map((cat) => {
 const searchDataJson = JSON.stringify(catalogSearchIndex);
 ---
 <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-  <div class="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-2 px-3 py-3 sm:px-4 lg:px-5">
+  <div class="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 px-4 py-3 xl:px-5">
     <a href="/" class="flex flex-shrink-0 items-center gap-2 no-underline">
       <img src="/logo.svg" alt={`${firm.name} logo`} class="h-9 w-9 rounded-lg" />
       <span class="leading-tight">
-        <span class="block font-serif text-sm font-semibold text-navy xl:text-[15px]">{firm.shortName}</span>
-        <span class="block text-[10px] text-slate-600 xl:text-[11px]">{firm.tagline}</span>
+        <span class="block font-serif text-sm font-semibold text-navy">{firm.shortName}</span>
+        <span class="block text-[10px] text-slate-600">{firm.tagline}</span>
       </span>
     </a>
 
-    {/* Desktop horizontal service ribbon (IndiaFilings style) */}
-    <nav aria-label="Main navigation" class="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1 2xl:gap-1.5">
+    {/* Desktop horizontal service ribbon (1280px+ so all 10 tabs always fit without colliding with Search) */}
+    <nav
+      aria-label="Main navigation"
+      class="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex [@media(min-width:1440px)]:gap-1 2xl:gap-1.5"
+    >
       {ribbonMenus.map((menu, index) => {
         const cols = menu.dropdownColumns ?? 1;
         const alignRight = index >= ribbonMenus.length - 4;
@@ -55,11 +58,11 @@ const searchDataJson = JSON.stringify(catalogSearchIndex);
               : "grid-cols-1";
 
         return (
-          <div class="group relative">
+          <div class="group relative shrink-0">
             <a
               href={`/${menu.slug}`}
               class:list={[
-                "inline-flex items-center gap-0.5 whitespace-nowrap rounded-lg px-2 py-2 text-[12px] font-medium no-underline transition xl:gap-1 xl:px-2.5 xl:text-[13px] 2xl:px-3 2xl:text-[13.5px]",
+                "inline-flex items-center gap-0.5 whitespace-nowrap rounded-lg px-1.5 py-2 text-[11.5px] font-medium no-underline transition [@media(min-width:1440px)]:gap-1 [@media(min-width:1440px)]:px-2.5 [@media(min-width:1440px)]:text-[13px] 2xl:px-3 2xl:text-[13.5px]",
                 menu.isActive
                   ? "text-accent"
                   : "text-navy hover:bg-slate-50 hover:text-accent",
@@ -68,12 +71,12 @@ const searchDataJson = JSON.stringify(catalogSearchIndex);
             >
               <span>{menu.label}</span>
               <svg
-                width="13"
-                height="13"
+                width="12"
+                height="12"
                 viewBox="0 0 20 20"
                 fill="none"
                 aria-hidden="true"
-                class="text-slate-400 transition-transform duration-150 group-hover:rotate-180 group-hover:text-accent group-focus-within:rotate-180"
+                class="flex-shrink-0 text-slate-400 transition-transform duration-150 group-hover:rotate-180 group-hover:text-accent group-focus-within:rotate-180"
               >
                 <path
                   d="M5 7l5 5 5-5"
@@ -160,7 +163,7 @@ const searchDataJson = JSON.stringify(catalogSearchIndex);
       <button
         id="menu-toggle"
         type="button"
-        class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-navy lg:hidden"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-navy xl:hidden"
         aria-expanded="false"
         aria-controls="mobile-menu"
         aria-label="Toggle menu"
@@ -172,11 +175,11 @@ const searchDataJson = JSON.stringify(catalogSearchIndex);
     </div>
   </div>
 
-  {/* Mobile accordion drawer */}
+  {/* Mobile / tablet accordion drawer */}
   <nav
     id="mobile-menu"
     aria-label="Mobile navigation"
-    class="hidden max-h-[80vh] flex-col gap-1 overflow-y-auto border-t border-slate-200 bg-white px-4 pb-5 pt-3 lg:hidden"
+    class="hidden max-h-[80vh] flex-col gap-1 overflow-y-auto border-t border-slate-200 bg-white px-4 pb-5 pt-3 xl:hidden"
   >
     {ribbonMenus.map((menu) => (
       <details class="group rounded-xl border border-slate-100 bg-paper/60" open={menu.isActive}>
