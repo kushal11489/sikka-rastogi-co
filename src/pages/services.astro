@@ -3,50 +3,112 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
-import ServiceCard from "../components/ServiceCard.astro";
-import { firm, services } from "../data/site";
+import { firm } from "../data/site";
+import { catalogCategories, allCatalogServices, getServicesByCategory } from "../data/catalog";
 import { breadcrumbJsonLd } from "../data/schema";
 
 const breadcrumbItems = [{ name: "Home", path: "/" }, { name: "Services", path: "/services" }];
 const jsonLd = breadcrumbJsonLd(Astro.site!, breadcrumbItems);
+
+const categorizedServices = catalogCategories.map((cat) => ({
+  ...cat,
+  items: getServicesByCategory(cat.slug),
+}));
 ---
 <BaseLayout
   title={`Services | ${firm.name}`}
-  description="Audit & assurance, income tax, GST, company registration, accounting, payroll, NRI taxation and business advisory services from Sikka Rastogi & Company, Gurugram."
+  description="Explore all Chartered Accountancy services from Sikka Rastogi & Company — Startup registration, Statutory & NGO Registrations, GST, Income Tax, MCA, Virtual CFO, NRI/FEMA Compliance and Estate Planning."
   jsonLd={jsonLd}
 >
   <Header />
   <Breadcrumbs items={breadcrumbItems} />
-  <main>
-    <section class="section">
+  <main id="main-content">
+    <section class="section border-b border-slate-200 bg-white">
       <div class="container">
         <div class="badge mb-4">Our Services</div>
-        <h1 class="h1 mb-4">Everything you need from your Chartered Accountant.</h1>
-        <p class="lead max-w-2xl">
-          From day-to-day bookkeeping to statutory audits and complex NRI tax matters, {firm.name}
-          offers the full range of Chartered Accountancy services under one roof.
+        <h1 class="h1 mb-4 max-w-4xl">Everything you need from your Chartered Accountant.</h1>
+        <p class="lead max-w-3xl">
+          Browse all {allCatalogServices.length} services across {catalogCategories.length} practice areas —
+          each with dedicated guidance on eligibility, documents required, process and FAQs.
         </p>
-      </div>
-    </section>
 
-    <section class="section bg-white">
-      <div class="container">
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((s) => (
-            <ServiceCard id={s.slug} icon={s.slug} title={s.title} summary={s.summary} points={s.points} href={s.href} ctaLabel={s.ctaLabel} />
+        {/* Quick category jump pills */}
+        <div class="mt-8 flex flex-wrap gap-2">
+          {categorizedServices.map((cat) => (
+            <a
+              href={`#${cat.slug}`}
+              class="rounded-full border border-slate-200 bg-paper px-3.5 py-1.5 text-xs font-medium text-navy no-underline transition hover:border-accent hover:bg-white hover:text-accent sm:text-sm"
+            >
+              {cat.label}
+              <span class="ml-1 text-slate-400">({cat.items.length})</span>
+            </a>
           ))}
         </div>
       </div>
     </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="card flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+    {categorizedServices.map((cat, idx) => (
+      <section id={cat.slug} class:list={["section scroll-mt-24", idx % 2 === 1 ? "bg-white" : ""]}>
+        <div class="container">
+          <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div class="max-w-3xl">
+              <div class="section-kicker"></div>
+              <h2 class="h2">{cat.label}</h2>
+              <p class="mt-2 text-slate-600">{cat.description}</p>
+            </div>
+            <a
+              href={`/${cat.slug}`}
+              class="text-sm font-semibold text-accent no-underline hover:underline whitespace-nowrap"
+            >
+              View {cat.label} overview &rarr;
+            </a>
+          </div>
+
+          <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {cat.items.map((s) => (
+              <a
+                href={`/${s.slug}`}
+                class="card card-hover group flex h-full flex-col justify-between border-slate-200 no-underline"
+              >
+                <div>
+                  <h3 class="text-lg font-semibold text-navy transition group-hover:text-accent">
+                    {s.title}
+                  </h3>
+                  <p class="mt-2 text-sm text-slate-600">{s.tagline}</p>
+                </div>
+                <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs text-slate-500">
+                  <span>{s.priceDisplay ?? s.timeline}</span>
+                  <span class="font-semibold text-accent">View details &rarr;</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))}
+
+    {/* Net Worth Certificate dedicated form highlight */}
+    <section class="section bg-white border-t border-slate-200">
+      <div class="container space-y-6">
+        <div class="card flex flex-col items-start gap-4 border-slate-200 bg-paper md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 class="text-2xl font-semibold">Not sure which service you need?</h2>
+            <div class="badge mb-2 text-xs font-semibold uppercase tracking-wider">Online Submission</div>
+            <h2 class="text-2xl font-semibold text-navy">Need a CA-Certified Net Worth Certificate?</h2>
+            <p class="mt-2 text-slate-700">
+              For visa, bank loan, GIFT City investment, tender or immigration — submit your asset &amp; liability details online.
+            </p>
+          </div>
+          <a href="/net-worth-certificate" class="btn btn-outline no-underline whitespace-nowrap">
+            Fill Details Form
+          </a>
+        </div>
+
+        <div class="card flex flex-col items-start gap-4 border-slate-200 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-2xl font-semibold text-navy">Not sure which service you need?</h2>
             <p class="mt-2 text-slate-700">Tell us about your situation and we'll point you in the right direction.</p>
           </div>
-          <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Get in touch</a>
+          <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Book a consultation</a>
         </div>
       </div>
     </section>

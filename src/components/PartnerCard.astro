@@ -4,9 +4,20 @@ import type { Partner } from "../data/site";
 const { partner } = Astro.props as { partner: Partner };
 ---
 <div class="card card-hover h-full">
-  <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-navy to-[#173a63] text-lg font-semibold text-white ring-4 ring-accent/10">
-    {partner.initials}
-  </div>
+  {partner.photo ? (
+    <img
+      src={partner.photo}
+      alt={partner.name}
+      width="96"
+      height="96"
+      loading="lazy"
+      class="mb-4 h-24 w-24 rounded-full object-cover object-top ring-4 ring-accent/15 shadow-sm"
+    />
+  ) : (
+    <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-navy to-[#173a63] text-lg font-semibold text-white ring-4 ring-accent/10">
+      {partner.initials}
+    </div>
+  )}
   <h3 class="text-xl font-semibold">{partner.name}</h3>
   <p class="text-sm font-medium text-accent">{partner.role}</p>
   <p class="mt-1 text-sm text-slate-500">{partner.credential}</p>

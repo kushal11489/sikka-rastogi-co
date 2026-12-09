@@ -5,41 +5,39 @@ import { firm } from "../data/site";
 <footer class="bg-navy text-slate-300">
   <div class="section container grid gap-10 md:grid-cols-4">
     <div>
-      <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
+      <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-accent-bright">
         {firm.tagline}
       </div>
       <p class="font-serif text-lg font-semibold text-white">{firm.name}</p>
-      <p class="mt-2 text-sm text-slate-400">
+      <p class="mt-2 text-sm text-slate-300">
         Chartered Accountants based in Gurugram, offering audit, taxation, GST, company
-        compliance and business advisory services.
+        compliance, Virtual CFO, NRI/FEMA and business advisory services.
       </p>
     </div>
     <div>
       <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-white">Quick Links</h3>
       <ul class="space-y-2 text-sm">
-        <li><a class="text-slate-300 hover:text-accent" href="/about">About Us</a></li>
-        <li><a class="text-slate-300 hover:text-accent" href="/services">Services</a></li>
-        <li><a class="text-slate-300 hover:text-accent" href="/team">Our Partners</a></li>
-        <li><a class="text-slate-300 hover:text-accent" href="/insights">Insights</a></li>
-        <li><a class="text-slate-300 hover:text-accent" href="/forms-and-formats">Forms &amp; Formats</a></li>
-        <li><a class="text-slate-300 hover:text-accent" href="/contact">Contact</a></li>
+        <li><a class="text-slate-300 hover:text-accent-bright" href="/about">About Us</a></li>
+        <li><a class="text-slate-300 hover:text-accent-bright" href="/services">Services</a></li>
+        <li><a class="text-slate-300 hover:text-accent-bright" href="/team">Our Partners</a></li>
+        <li><a class="text-slate-300 hover:text-accent-bright" href="/contact">Contact</a></li>
       </ul>
     </div>
     <div>
       <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-white">Contact</h3>
       <ul class="space-y-2 text-sm">
         <li class="flex items-start gap-2">
-          <Icon name="mail" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
-          <a class="text-slate-300 hover:text-accent" href={`mailto:${firm.email}`}>{firm.email}</a>
+          <Icon name="mail" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-bright" />
+          <a class="text-slate-300 hover:text-accent-bright" href={`mailto:${firm.email}`}>{firm.email}</a>
         </li>
         {firm.phones.map((p) => (
           <li class="flex items-start gap-2">
-            <Icon name="phone" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
-            <a class="text-slate-300 hover:text-accent" href={`tel:${p.href}`}>{p.display}</a>
+            <Icon name="phone" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-bright" />
+            <a class="text-slate-300 hover:text-accent-bright" href={`tel:${p.href}`}>{p.display}</a>
           </li>
         ))}
         <li class="flex items-start gap-2">
-          <Icon name="map-pin" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
+          <Icon name="map-pin" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-bright" />
           <span>{firm.address}</span>
         </li>
       </ul>
@@ -47,13 +45,13 @@ import { firm } from "../data/site";
     <div>
       <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-white">Legal</h3>
       <ul class="space-y-2 text-sm">
-        <li><a class="text-slate-300 hover:text-accent" href="/privacy">Privacy Policy</a></li>
-        <li><a class="text-slate-300 hover:text-accent" href="/terms">Terms of Use</a></li>
+        <li><a class="text-slate-300 hover:text-accent-bright" href="/privacy">Privacy Policy</a></li>
+        <li><a class="text-slate-300 hover:text-accent-bright" href="/terms">Terms of Use</a></li>
       </ul>
     </div>
   </div>
   <div class="border-t border-white/10">
-    <div class="container flex flex-col gap-2 py-5 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
+    <div class="container flex flex-col gap-2 py-5 text-xs text-slate-300 md:flex-row md:items-center md:justify-between">
       <span>&copy; {new Date().getFullYear()} {firm.name}. All rights reserved.</span>
       <span>{firm.address}</span>
     </div>

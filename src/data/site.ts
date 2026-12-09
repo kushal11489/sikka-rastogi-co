@@ -149,6 +149,7 @@ export type Partner = {
   role: string;
   bio: string;
   initials: string;
+  photo?: string;
   linkedin?: string;
 };
 
@@ -159,6 +160,7 @@ export const partners: Partner[] = [
     role: "Partner",
     bio: "Vaishali is a qualified Chartered Accountant with 14+ years of experience spanning corporate finance, banking and direct taxation. Her practice focuses on NRI tax advisory — capital gains, TDS compliance, lower deduction certificates and DTAA applicability — alongside income tax advisory and compliance, capital gains and exemption structuring, and business structuring for proprietorships, LLPs, OPCs and private limited companies. A background in ledger close, FP&A, financial control and process automation within the banking industry brings a practical, detail-oriented perspective to her advisory work, particularly for NRIs navigating India's tax compliance requirements.",
     initials: "VS",
+    photo: "/partners/vaishali.jpeg",
     linkedin: "https://www.linkedin.com/in/ca-vaishali-sikka-9468864b/",
   },
   {
@@ -167,6 +169,7 @@ export const partners: Partner[] = [
     role: "Partner",
     bio: "Kopal is a Chartered Accountant with 17+ years of experience spanning corporate finance, taxation, regulatory compliance, and professional advisory. She brings 9 years of corporate finance experience, including significant experience in the automobile industry, where she handled senior finance responsibilities across financial reporting, consolidation, management reporting, budgeting, financial analysis, and business performance reporting. This experience has given her a strong understanding of business operations, financial management, and the commercial challenges faced by organisations. Building on this corporate foundation, Kopal transitioned into professional practice, where she advises individuals, firms, corporates, trusts, and NGOs on a wide range of taxation and regulatory matters. Her areas of practice include strategic tax planning and litigation support, Income Tax, GST and Companies Act compliance, FEMA compliance, financial advisory, investment planning, and estate and succession planning. She also provides Virtual CFO and financial advisory services, helping businesses strengthen financial reporting and controls, improve decision-making, and develop a more structured approach to financial management. Her combined industry and professional experience enables her to bring a practical, business-oriented perspective to complex financial and regulatory matters. She believes in providing transparent, ethical, and actionable advice that helps clients manage risks, stay ahead of compliance requirements, and avoid unnecessary litigation and penalties. At Sikka Rastogi & Company, her focus is on building long-term client relationships based on trust, integrity, accuracy, and value-driven advice, going beyond compliance to serve as a trusted financial and business advisor.",
     initials: "KR",
+    photo: "/partners/kopal.jpeg",
     linkedin: "https://www.linkedin.com/in/kopal-rastogi-3161412a/",
   },
 ];

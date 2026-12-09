@@ -3,76 +3,256 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Hero from "../components/Hero.astro";
-import ServiceCard from "../components/ServiceCard.astro";
-import PartnerCard from "../components/PartnerCard.astro";
+import Icon from "../components/Icon.astro";
 import Faq from "../components/Faq.astro";
-import { services, partners } from "../data/site";
+import { firm } from "../data/site";
+import { catalogCategories, getServicesByCategory } from "../data/catalog";
 import { generalFaqs } from "../data/faqs";
 import { organizationJsonLd, faqJsonLd } from "../data/schema";
 
 const jsonLd = [organizationJsonLd(Astro.site!), faqJsonLd(generalFaqs)];
-const featuredServices = services.slice(0, 6);
+
+const categoryIconMap: Record<string, string> = {
+  startup: "company-registration",
+  registrations: "audit-assurance",
+  gst: "gst",
+  "income-tax": "income-tax",
+  "mca-services": "company-registration",
+  "virtual-cfo": "business-advisory",
+  "nri-fema-compliance": "nri-taxation",
+  "estate-planning-succession": "net-worth-certificate",
+  consultation: "accounting-bookkeeping",
+  others: "net-worth-certificate",
+};
+
+const solutionCards = catalogCategories.map((cat) => {
+  const items = getServicesByCategory(cat.slug);
+  return {
+    ...cat,
+    icon: categoryIconMap[cat.slug] ?? "audit-assurance",
+    featuredLinks: items.slice(0, 4),
+    totalCount: items.length,
+  };
+});
+
+const quickHubLinks = [
+  { label: "Startup & Incorporation", href: "/startup", icon: "company-registration" },
+  { label: "GST Compliance", href: "/gst", icon: "gst" },
+  { label: "Income Tax & TDS", href: "/income-tax", icon: "income-tax" },
+  { label: "MCA & ROC Filings", href: "/mca-services", icon: "audit-assurance" },
+  { label: "Virtual CFO", href: "/virtual-cfo", icon: "business-advisory" },
+  { label: "NRI & FEMA Compliance", href: "/nri-fema-compliance", icon: "nri-taxation" },
+  { label: "Estate & Succession", href: "/estate-planning-succession", icon: "net-worth-certificate" },
+  { label: "Net Worth Certificate", href: "/net-worth-certificate", icon: "net-worth-certificate" },
+];
+
+const processSteps = [
+  {
+    num: "01",
+    title: "Share your requirement",
+    detail: "Book a consultation or reach out via WhatsApp with your business, tax, NRI or compliance goal.",
+  },
+  {
+    num: "02",
+    title: "CA review & structured preparation",
+    detail: "Our Chartered Accountants verify applicability, documents and statutory positions before filing.",
+  },
+  {
+    num: "03",
+    title: "Timely filing & ongoing tracking",
+    detail: "Clean submissions on MCA, GST, Income Tax and RBI portals — with proactive reminders for future due dates.",
+  },
+];
 ---
 <BaseLayout
   title="Sikka Rastogi & Company | Chartered Accountants in Sector 65, Gurugram"
-  description="Sikka Rastogi & Company is a Gurugram-based CA firm offering audit, income tax, GST, company registration, accounting, payroll and business advisory services."
+  description="Sikka Rastogi & Company is a Gurugram-based CA firm offering startup registration, GST, income tax, MCA compliance, Virtual CFO, NRI/FEMA and estate planning services."
   jsonLd={jsonLd}
 >
   <Header />
-  <main>
+  <main id="main-content">
     <Hero />
 
+    {/* What We Do — IndiaFilings-inspired Business Solutions Grid */}
     <section id="services" class="section bg-white">
       <div class="container">
-        <h2 class="h2 mb-2">What we do</h2>
-        <p class="lead mb-8 max-w-2xl">Full-service Chartered Accountancy support, under one roof.</p>
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featuredServices.map((s) => (
-            <ServiceCard icon={s.slug} title={s.title} summary={s.summary} points={s.points} href={s.href} ctaLabel={s.ctaLabel} />
-          ))}
-        </div>
-        <div class="mt-8">
-          <a href="/services" class="btn btn-primary no-underline">View all services</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="team" class="section">
-      <div class="container">
-        <h2 class="h2 mb-8">Meet our partners</h2>
-        <div class="grid gap-6 md:grid-cols-2">
-          {partners.map((p) => <PartnerCard partner={p} />)}
-        </div>
-        <div class="mt-8">
-          <a href="/team" class="btn btn-outline no-underline">More about our team</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section bg-white">
-      <div class="container">
-        <div class="card flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+        <div class="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 class="text-2xl font-semibold">Document checklists, ready when you need them</h2>
-            <p class="mt-2 text-slate-700">
-              Browse our Forms &amp; Formats library — what's required for Income Tax, GST, Company Law, FEMA, Trust and more.
+            <div class="eyebrow">
+              <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+              What we do
+            </div>
+            <h2 class="h2 mb-2">Your trusted partner for business &amp; compliance solutions</h2>
+            <p class="lead max-w-2xl">
+              From incorporation to taxation, MCA compliance, Virtual CFO and NRI/FEMA advisory — end-to-end support at every stage of your journey.
             </p>
           </div>
-          <a href="/forms-and-formats" class="btn btn-primary no-underline whitespace-nowrap">View Forms &amp; Formats</a>
+          <a href="/services" class="btn btn-primary no-underline whitespace-nowrap self-start md:self-auto">
+            Explore all services
+          </a>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {solutionCards.map((cat) => (
+            <div class="card card-hover group flex h-full flex-col justify-between border-slate-200">
+              <div>
+                <div class="mb-4 flex items-center justify-between">
+                  <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                    <Icon name={cat.icon} class="h-5 w-5" />
+                  </div>
+                  <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                    {cat.totalCount} {cat.totalCount === 1 ? "service" : "services"}
+                  </span>
+                </div>
+
+                <h3 class="text-xl font-semibold text-navy">
+                  <a href={`/${cat.slug}`} class="no-underline transition group-hover:text-accent">
+                    {cat.label}
+                  </a>
+                </h3>
+                <p class="mt-2 line-clamp-2 text-sm text-slate-600">{cat.description}</p>
+
+                <ul class="mt-4 space-y-1.5 border-t border-slate-100 pt-4 text-sm">
+                  {cat.featuredLinks.map((item) => (
+                    <li>
+                      <a
+                        href={`/${item.slug}`}
+                        class="flex items-center justify-between rounded-lg px-2 py-1 text-slate-700 no-underline transition hover:bg-paper hover:text-accent"
+                      >
+                        <span class="truncate">{item.title}</span>
+                        <span aria-hidden="true" class="ml-2 text-xs text-slate-400">&rarr;</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-5 border-t border-slate-100 pt-4">
+                <a
+                  href={`/${cat.slug}`}
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-navy no-underline transition hover:text-accent"
+                >
+                  <span>Learn more</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* IndiaFilings-inspired Split Compliance Showcase */}
+    <section class="section">
+      <div class="container grid items-center gap-10 lg:grid-cols-2">
+        <div>
+          <div class="eyebrow">
+            <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+            Partner-Led Practice
+          </div>
+          <h2 class="h2 mb-4">India compliance &amp; advisory, handled with precision</h2>
+          <p class="text-slate-700 leading-relaxed">
+            Stay compliant across MCA, GST, Income Tax and RBI/FEMA without chasing multiple consultants.
+            Every engagement at {firm.name} is backed by experienced ICAI Chartered Accountants, clear
+            reconciliations, paperless document workflows and proactive deadline reminders.
+          </p>
+          <p class="mt-4 text-slate-700 leading-relaxed">
+            Whether you are incorporating a startup in Gurugram, scaling with Virtual CFO MIS reporting,
+            or managing cross-border NRI property sales and repatriation, we bring corporate-grade rigour
+            and personal accountability to every filing.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="/contact" class="btn btn-primary no-underline">Book a consultation</a>
+            <a href="/about" class="btn btn-outline no-underline">About the firm</a>
+          </div>
+        </div>
+
+        <div class="card border-slate-200 bg-white p-6 md:p-8">
+          <div class="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-3">
+              <img src="/logo.svg" alt={`${firm.shortName} logo`} class="h-9 w-9 rounded-lg" />
+              <div>
+                <div class="font-serif text-base font-semibold text-navy">{firm.shortName}</div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-accent">
+                  Compliance &amp; Advisory Hub
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            {quickHubLinks.map((hub) => (
+              <a
+                href={hub.href}
+                class="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-paper px-3.5 py-3 text-sm font-medium text-navy no-underline transition hover:-translate-y-0.5 hover:border-accent hover:bg-white hover:text-accent"
+              >
+                <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                  <Icon name={hub.icon} class="h-4 w-4" />
+                </span>
+                <span class="truncate">{hub.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* How We Work */}
+    <section class="section bg-white">
+      <div class="container">
+        <div class="mb-10 max-w-2xl">
+          <div class="section-kicker"></div>
+          <h2 class="h2 mb-2">How we work</h2>
+          <p class="lead">A clear, paperless workflow designed for busy founders, families and NRIs.</p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-3">
+          {processSteps.map((step) => (
+            <div class="card border-slate-200 bg-paper">
+              <span class="inline-flex rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white">
+                Step {step.num}
+              </span>
+              <h3 class="mt-4 text-xl font-semibold text-navy">{step.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{step.detail}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
 
     <Faq faqs={generalFaqs} />
 
+    {/* Ready to get started CTA */}
     <section class="section bg-white">
       <div class="container">
-        <div class="card flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 class="text-2xl font-semibold">Ready to talk to a Chartered Accountant?</h2>
-            <p class="mt-2 text-slate-700">Reach out for audit, tax, GST or compliance support — we typically respond within one business day.</p>
+        <div class="rounded-2xl bg-navy p-8 text-white shadow-card md:flex md:items-center md:justify-between md:p-12">
+          <div class="max-w-2xl">
+            <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-bright">
+              Get started
+            </div>
+            <h2 class="font-serif text-3xl font-semibold tracking-tight md:text-4xl">
+              Ready to talk to a Chartered Accountant?
+            </h2>
+            <p class="mt-3 text-slate-200">
+              Reach out for company registration, GST, Income Tax, MCA, Virtual CFO, NRI/FEMA or estate planning support — we typically respond within one business day.
+            </p>
           </div>
-          <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Book a consultation</a>
+          <div class="mt-6 flex flex-wrap gap-3 md:mt-0 md:flex-shrink-0">
+            <a
+              href="/contact"
+              class="btn bg-accent text-white hover:bg-[#735200] no-underline whitespace-nowrap"
+            >
+              Book a consultation
+            </a>
+            <a
+              href={firm.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn border border-white/25 bg-white/10 text-white hover:bg-white/20 no-underline whitespace-nowrap"
+            >
+              Chat on WhatsApp
+            </a>
+          </div>
         </div>
       </div>
     </section>

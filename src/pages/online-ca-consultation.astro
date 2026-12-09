@@ -1,0 +1,487 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Icon from "../components/Icon.astro";
+import ServiceReviewsPlaceholder from "../components/ServiceReviewsPlaceholder.astro";
+import { firm } from "../data/site";
+import { breadcrumbJsonLd, faqJsonLd } from "../data/schema";
+
+const breadcrumbItems = [
+  { name: "Home", path: "/" },
+  { name: "Consultation", path: "/consultation" },
+  { name: "Online CA Consultation", path: "/online-ca-consultation" },
+];
+
+const consultationTypes = [
+  { title: "Tax Planning & Direct Tax Advisory", href: "/income-tax" },
+  { title: "GST Registration & Return Filing Consultation", href: "/gst" },
+  { title: "Business Registration & Startup Advisory", href: "/startup" },
+  { title: "Income Tax Return (ITR) Filing Consultation", href: "/income-tax-filing" },
+  { title: "TDS Compliance & Form 13 Advisory", href: "/tds-return-filing" },
+  { title: "Bookkeeping, Accounting & Virtual CFO", href: "/virtual-cfo" },
+  { title: "NRI Taxation, Repatriation & FEMA Advisory", href: "/nri-fema-compliance" },
+  { title: "Company Incorporation & MCA Compliance", href: "/mca-services" },
+];
+
+const keyBenefits = [
+  {
+    title: "Convenience",
+    detail: "Connect with a qualified Chartered Accountant from your home or office via video or phone call — no travel required.",
+  },
+  {
+    title: "Transparent Consultation Fee",
+    detail: "Clear, upfront consultation fee of ₹2,000 for 30 minutes with no hidden charges or surprise retainers.",
+  },
+  {
+    title: "Time-Saving",
+    detail: "Quick appointment scheduling and focused, practical resolution of your specific tax or compliance queries.",
+  },
+  {
+    title: "Direct Partner Access",
+    detail: "Speak directly with experienced ICAI Practising Chartered Accountants who handle corporate, MSME and NRI matters daily.",
+  },
+  {
+    title: "Strict Confidentiality",
+    detail: "Your financial documents, tax returns and business discussions are handled under strict ICAI confidentiality standards.",
+  },
+  {
+    title: "Pan-India & Global NRI Availability",
+    detail: "Accessible across India and internationally for NRIs across US, UK, UAE, Singapore, Canada, Europe and APAC time zones.",
+  },
+];
+
+const whoCanBenefit = [
+  "Salaried individuals seeking tax regime comparison, capital gains or ITR filing clarity",
+  "Freelancers and consultants managing domestic and export income (GST / LUT / Section 44ADA)",
+  "Small and medium-sized enterprises (SMEs) reviewing GST, TDS or accounting controls",
+  "Startup founders evaluating Private Limited vs LLP vs OPC and investor compliance",
+  "NRIs and OCIs navigating Indian property sales, Form 13 Lower TDS, DTAA or repatriation",
+  "Families and promoters planning Private Trusts, Wills or business succession",
+];
+
+const howItWorks = [
+  {
+    step: "Choose Your Topic",
+    detail: "Identify the area you need guidance on — Income Tax, GST, Startup setup, MCA, Virtual CFO, NRI/FEMA or Estate Planning.",
+  },
+  {
+    step: "Book Your 30-Minute Slot",
+    detail: "Request an appointment via our contact page, WhatsApp or phone at ₹2,000 per 30-minute session.",
+  },
+  {
+    step: "Share Brief Context / Documents",
+    detail: "Optionally send relevant notices, prior ITRs, sale deeds or summaries ahead of the call for a sharper review.",
+  },
+  {
+    step: "Connect with Your Chartered Accountant",
+    detail: "Join a live 1-on-1 video call, phone call or in-person meeting at our Sector 65, Gurugram office.",
+  },
+  {
+    step: "Receive Actionable Advice",
+    detail: "Get clear answers on legal provisions, tax impact, compliance risks and your recommended course of action.",
+  },
+  {
+    step: "Optional Follow-Up Execution",
+    detail: "If you'd like our team to execute filings, registrations or replies discussed on the call, we can take it forward seamlessly.",
+  },
+];
+
+const coverageAreas = [
+  {
+    title: "Income Tax Advisory Covered Online",
+    href: "/income-tax",
+    linkLabel: "Explore Income Tax Services",
+    points: [
+      "ITR filing strategy for salaried individuals, freelancers, firms and companies",
+      "Capital gains tax computation and Section 54 / 54F / 54EC exemption planning",
+      "Old vs New Tax Regime optimisation and deduction planning",
+      "Advance tax calculation and AIS / Form 26AS mismatch review",
+      "Strategy for Income Tax notices, defective returns and scrutiny assessments",
+      "Revised returns and Updated Returns (ITR-U) evaluation",
+    ],
+  },
+  {
+    title: "Startup & Business Incorporation Guidance",
+    href: "/startup",
+    linkLabel: "Explore Startup Services",
+    points: [
+      "Choosing between Proprietorship, Partnership, OPC, LLP and Private Limited Company",
+      "MCA incorporation roadmap, capital structure and founder shareholding clarity",
+      "GST applicability, Udyam (MSME) registration and post-setup compliance calendar",
+      "Annual ROC filings (AOC-4, MGT-7, Form 8 & Form 11) and DIR-3 KYC",
+      "Fundraising readiness, CMA data, financial projections and valuation norms",
+    ],
+  },
+  {
+    title: "TDS & GST Compliance Consultation",
+    href: "/gst",
+    linkLabel: "Explore GST & TDS Services",
+    points: [
+      "GST registration triggers, Composition vs Regular scheme and HSN/SAC classification",
+      "GSTR-1, GSTR-3B and GSTR-2B Input Tax Credit (ITC) reconciliation queries",
+      "Export of services under GST LUT (zero-rated invoicing for freelancers & SaaS)",
+      "TDS section applicability (192, 194C, 194I, 194J, 195), quarterly filing and TRACES defaults",
+      "Lower Deduction Certificate (Form 13) strategy for NRI property sales",
+    ],
+  },
+  {
+    title: "Bookkeeping, Virtual CFO & NRI / FEMA Advisory",
+    href: "/nri-fema-compliance",
+    linkLabel: "Explore NRI/FEMA & Virtual CFO",
+    points: [
+      "Accounting software setup, monthly close discipline and MIS reporting design",
+      "Working-capital visibility, budgeting and internal financial controls",
+      "NRI residential status (Resident / RNOR / Non-Resident) and DTAA treaty relief",
+      "Indian property sale taxation, Form 15CA/15CB (Form 145/146) and USD 1M repatriation",
+      "FDI (FC-GPR/FC-TRS), ODI, FLA Return and GIFT City investment compliance",
+    ],
+  },
+];
+
+const faqs = [
+  {
+    question: "What is the fee for an Online CA Consultation?",
+    answer:
+      "The consultation fee is ₹2,000 for a focused 30-minute one-on-one session with our Practising Chartered Accountant, payable prior to the confirmed slot.",
+  },
+  {
+    question: "How do I book an Online CA Consultation?",
+    answer:
+      "Click 'Book a consultation' or message us on WhatsApp with a short summary of your query and preferred time slot. We confirm availability within one business day and share the meeting link.",
+  },
+  {
+    question: "Can I discuss multiple topics (e.g. ITR, GST and company setup) in one 30-minute session?",
+    answer:
+      "Yes. You can cover any combination of direct tax, GST, MCA, accounting, NRI/FEMA or estate planning questions within your 30-minute slot. Sharing a brief list of questions beforehand helps us maximise the session.",
+  },
+  {
+    question: "Is Online CA Consultation available for NRIs living outside India?",
+    answer:
+      "Yes. We regularly conduct online video and call consultations for NRIs across the US, UK, UAE, Singapore, Canada, Australia and Europe, scheduling slots across convenient time zones.",
+  },
+  {
+    question: "Can I book a consultation just for a second opinion before taking action?",
+    answer:
+      "Absolutely. Many individuals and business owners book a 30-minute session for an independent CA second opinion on a tax notice, property sale, business structure or return computation.",
+  },
+  {
+    question: "Are my documents and financial details kept confidential?",
+    answer:
+      "Strictly yes. As ICAI-registered Practising Chartered Accountants, we maintain full professional confidentiality over every client discussion and document.",
+  },
+];
+
+const siteUrl = Astro.site!;
+const baseUrl = siteUrl.toString().replace(/\/$/, "");
+const serviceSchema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Online CA Consultation",
+  description:
+    "One-on-one online Chartered Accountant consultation for Income Tax, GST, Startup setup, MCA, Bookkeeping, Virtual CFO and NRI/FEMA advisory at ₹2,000 for 30 minutes.",
+  serviceType: "Chartered Accountant Consultation",
+  url: `${baseUrl}/online-ca-consultation`,
+  provider: {
+    "@type": "AccountingService",
+    name: firm.name,
+    url: `${baseUrl}/`,
+  },
+  offers: {
+    "@type": "Offer",
+    price: "2000",
+    priceCurrency: "INR",
+    description: "30-minute one-on-one Online CA Consultation",
+  },
+  areaServed: "India",
+};
+
+const jsonLd = [
+  breadcrumbJsonLd(siteUrl, breadcrumbItems),
+  serviceSchema,
+  faqJsonLd(faqs),
+];
+
+const whatsappHref = `${firm.whatsapp}?text=${encodeURIComponent(
+  `Hi ${firm.shortName}, I would like to book a 30-minute Online CA Consultation (₹2,000).`
+)}`;
+---
+
+<BaseLayout
+  title={`Online CA Consultation for Tax, GST & Accounting | ${firm.name}`}
+  description="Book a 30-minute Online CA Consultation with ICAI Chartered Accountants at ₹2,000 for Income Tax, GST, Startup setup, TDS, Bookkeeping, Virtual CFO and NRI/FEMA advisory."
+  jsonLd={jsonLd}
+>
+  <Header />
+  <Breadcrumbs items={breadcrumbItems} />
+
+  <main id="main-content">
+    {/* Hero Section */}
+    <section class="border-b border-slate-200 bg-white py-12 md:py-16">
+      <div class="container">
+        <a href="/consultation" class="badge mb-4 no-underline transition hover:bg-accent/20">
+          Online CA Consultation
+        </a>
+        <h1 class="h1 mb-4 max-w-4xl text-navy">
+          Online CA Consultation for Tax, GST &amp; Accounting
+        </h1>
+        <p class="lead max-w-3xl">
+          Connect one-on-one with experienced ICAI Practising Chartered Accountants from anywhere in
+          India or abroad — for clear, practical guidance on Income Tax, GST, startup setup, TDS,
+          accounting and NRI/FEMA compliance.
+        </p>
+
+        <div class="mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
+          <div class="rounded-xl border border-accent/40 bg-accent/5 px-4 py-3">
+            <div class="text-xs font-medium uppercase tracking-wider text-accent">Consultation Fee</div>
+            <div class="mt-1 text-lg font-bold text-navy">₹2,000 <span class="text-xs font-medium text-slate-600">/ 30 mins</span></div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-paper px-4 py-3">
+            <div class="text-xs font-medium uppercase tracking-wider text-slate-500">Session Mode</div>
+            <div class="mt-1 text-sm font-semibold text-navy">Video Call, Phone or Gurugram Office</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Main Content + Sticky Consultation Sidebar */}
+    <section class="section">
+      <div class="container grid gap-10 lg:grid-cols-3 lg:items-start">
+        <div class="space-y-10 lg:col-span-2">
+          {/* What is Online CA Consultation + Types */}
+          <div class="card border-slate-200">
+            <div class="section-kicker"></div>
+            <h2 class="text-2xl font-semibold text-navy">What is Online CA Consultation?</h2>
+            <p class="mt-4 leading-relaxed text-slate-700">
+              Online CA consultation lets individuals, NRIs, startups and established businesses seek
+              direct professional advice from a qualified Chartered Accountant over video call or
+              phone — without commuting or waiting weeks for an appointment. Whether you need clarity
+              on a tax notice, GST applicability, business incorporation, capital gains or NRI
+              repatriation, a structured 30-minute session gives you legally sound, actionable answers.
+            </p>
+
+            <h3 class="mt-7 font-sans text-base font-semibold text-navy">
+              Types of Online CA Consultation Services
+            </h3>
+            <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {consultationTypes.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-paper px-3.5 py-2.5 text-sm text-slate-700 no-underline transition hover:border-accent/50 hover:text-navy"
+                  >
+                    <span class="flex items-center gap-2">
+                      <Icon name="check" class="h-4 w-4 flex-shrink-0 text-accent" />
+                      <span>{item.title}</span>
+                    </span>
+                    <span aria-hidden="true" class="text-xs text-slate-400">&rarr;</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Key Benefits */}
+          <div class="card border-slate-200">
+            <div class="section-kicker"></div>
+            <h2 class="text-2xl font-semibold text-navy">Key Benefits of Online CA Consultation</h2>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+              {keyBenefits.map((b) => (
+                <div class="rounded-xl border border-slate-100 bg-paper p-4">
+                  <h3 class="font-sans text-sm font-semibold text-navy">{b.title}</h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-slate-600">{b.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Who Can Benefit */}
+          <div class="card border-slate-200">
+            <div class="section-kicker"></div>
+            <h2 class="text-2xl font-semibold text-navy">Who Can Benefit?</h2>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              Instead of guessing on critical tax filings or retaining full-time overhead prematurely,
+              individuals and businesses use on-demand CA consultations whenever clarity matters most.
+            </p>
+            <ul class="mt-5 space-y-2.5 text-sm text-slate-700">
+              {whoCanBenefit.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <Icon name="check" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 6-Step Process */}
+          <div class="card border-slate-200">
+            <div class="section-kicker"></div>
+            <h2 class="text-2xl font-semibold text-navy">How Online CA Consultation Works</h2>
+            <ol class="mt-6 space-y-4">
+              {howItWorks.map((item, idx) => (
+                <li class="flex gap-4 rounded-xl border border-slate-100 bg-paper p-4">
+                  <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-navy text-xs font-semibold text-white">
+                    {idx + 1}
+                  </span>
+                  <div>
+                    <h3 class="font-sans text-base font-semibold text-navy">{item.step}</h3>
+                    <p class="mt-1 text-sm text-slate-600">{item.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* Practice Areas Covered (Income Tax, Startups, TDS/GST, Bookkeeping & NRI) */}
+          <div class="space-y-6">
+            {coverageAreas.map((area) => (
+              <div class="card border-slate-200">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 class="text-xl font-semibold text-navy">{area.title}</h2>
+                  <a
+                    href={area.href}
+                    class="text-xs font-semibold text-accent no-underline hover:underline whitespace-nowrap"
+                  >
+                    {area.linkLabel} &rarr;
+                  </a>
+                </div>
+                <ul class="mt-4 space-y-2 text-sm text-slate-700">
+                  {area.points.map((pt) => (
+                    <li class="flex items-start gap-2.5">
+                      <Icon name="check" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Why Sikka Rastogi & Company */}
+          <div class="card border-slate-200 bg-navy text-white">
+            <div class="mb-3 inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-bright">
+              Why {firm.shortName}
+            </div>
+            <h2 class="font-serif text-2xl font-semibold">Direct advice from experienced ICAI partners</h2>
+            <p class="mt-3 text-[15px] leading-relaxed text-slate-200">
+              At {firm.name}, you don't get routed through a generic call centre. Your 30-minute
+              consultation connects you directly with qualified Chartered Accountants bringing decades
+              of combined corporate finance, banking, direct tax, GST, MCA and NRI/FEMA experience —
+              delivering clear, ethical and practical advice tailored to your situation.
+            </p>
+          </div>
+
+          {/* FAQs */}
+          <div class="card border-slate-200">
+            <div class="section-kicker"></div>
+            <h2 class="text-2xl font-semibold text-navy">Frequently Asked Questions</h2>
+            <div class="mt-5 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-paper">
+              {faqs.map((faq) => (
+                <details class="group p-4">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-navy marker:content-none [&::-webkit-details-marker]:hidden">
+                    {faq.question}
+                    <Icon
+                      name="chevron-down"
+                      class="h-4 w-4 flex-shrink-0 text-accent transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <p class="mt-3 text-sm leading-relaxed text-slate-700">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+
+          {/* Hidden Customer Reviews Placeholder */}
+          <ServiceReviewsPlaceholder serviceTitle="Online CA Consultation" />
+        </div>
+
+        {/* Sticky Sidebar with ₹2,000 / 30 mins Consultation Card */}
+        <aside class="space-y-6 lg:sticky lg:top-24">
+          <div class="card border-accent/40">
+            <div class="flex items-center justify-between">
+              <span class="badge text-xs font-semibold uppercase tracking-wider">1-on-1 CA Session</span>
+              <span class="text-xs font-medium text-slate-500">30 Minutes</span>
+            </div>
+
+            <div class="mt-4 flex items-baseline gap-1.5">
+              <span class="font-serif text-4xl font-bold text-navy">₹2,000</span>
+              <span class="text-sm text-slate-500">/ 30 mins</span>
+            </div>
+            <p class="mt-2 text-sm text-slate-600">
+              Speak directly with an ICAI Practising Chartered Accountant via video call, phone or at
+              our Sector 65, Gurugram office.
+            </p>
+
+            <ul class="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-700">
+              <li class="flex items-center gap-2">
+                <Icon name="check" class="h-4 w-4 flex-shrink-0 text-accent" />
+                <span>30-minute live 1-on-1 partner consultation</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Icon name="check" class="h-4 w-4 flex-shrink-0 text-accent" />
+                <span>Tax, GST, MCA, Startup, Virtual CFO &amp; NRI queries</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <Icon name="check" class="h-4 w-4 flex-shrink-0 text-accent" />
+                <span>Actionable next-step compliance roadmap</span>
+              </li>
+            </ul>
+
+            <div class="mt-5 flex flex-col gap-3">
+              <a href="/contact" class="btn btn-primary w-full no-underline text-sm">
+                Book a consultation
+              </a>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline w-full no-underline text-sm"
+              >
+                Book via WhatsApp
+              </a>
+            </div>
+
+            <div class="mt-5 border-t border-slate-100 pt-4">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Or call us directly</p>
+              <ul class="mt-2 space-y-1.5 text-sm">
+                {firm.phones.map((p) => (
+                  <li class="flex items-center gap-2">
+                    <Icon name="phone" class="h-4 w-4 flex-shrink-0 text-accent" />
+                    <a href={`tel:${p.href}`} class="font-medium text-navy hover:text-accent no-underline">
+                      {p.display}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div class="card border-slate-200 bg-paper">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500">At a Glance</h3>
+            <dl class="mt-4 space-y-3 text-sm">
+              <div>
+                <dt class="text-xs text-slate-500">Consultation Fee</dt>
+                <dd class="mt-0.5 font-semibold text-navy">₹2,000 for 30 minutes</dd>
+              </div>
+              <div class="border-t border-slate-200/70 pt-3">
+                <dt class="text-xs text-slate-500">Scheduling</dt>
+                <dd class="mt-0.5 font-medium text-navy">Confirmed within 1 business day</dd>
+              </div>
+              <div class="border-t border-slate-200/70 pt-3">
+                <dt class="text-xs text-slate-500">Mode</dt>
+                <dd class="mt-0.5 font-medium text-navy">Video Call, Phone or Gurugram Office</dd>
+              </div>
+              <div class="border-t border-slate-200/70 pt-3">
+                <dt class="text-xs text-slate-500">Coverage</dt>
+                <dd class="mt-0.5 font-medium text-navy">Pan-India &amp; Global NRIs</dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

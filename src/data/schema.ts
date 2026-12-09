@@ -1,4 +1,5 @@
-import { firm, services, partners } from "./site";
+import { firm, partners } from "./site";
+import { catalogCategories, allCatalogServices } from "./catalog";
 
 export function organizationJsonLd(siteUrl: URL | string) {
   const base = siteUrl.toString().replace(/\/$/, "");
@@ -12,7 +13,7 @@ export function organizationJsonLd(siteUrl: URL | string) {
     logo: `${base}/logo.svg`,
     image: `${base}/og-image.png`,
     description:
-      "Chartered Accountancy firm in Gurugram offering audit, income tax, GST, company registration, accounting, payroll, NRI taxation and business advisory services.",
+      "Chartered Accountancy firm in Sector 65, Gurugram offering startup incorporation, GST, income tax, MCA/ROC compliance, Virtual CFO, NRI/FEMA advisory, estate planning, valuation and Net Worth Certification.",
     address: {
       "@type": "PostalAddress",
       streetAddress: "Sector 65",
@@ -34,19 +35,20 @@ export function organizationJsonLd(siteUrl: URL | string) {
       "@type": "Person",
       name: p.name,
       jobTitle: p.role,
+      ...(p.photo ? { image: `${base}${p.photo}` } : {}),
       ...(p.linkedin ? { sameAs: [p.linkedin] } : {}),
     })),
-    knowsAbout: services.map((s) => s.title),
+    knowsAbout: catalogCategories.map((c) => c.heading),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Chartered Accountancy Services",
-      itemListElement: services.map((s) => ({
+      itemListElement: allCatalogServices.map((s) => ({
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",
           name: s.title,
-          description: s.summary,
-          url: `${base}/services#${s.slug}`,
+          description: s.tagline,
+          url: `${base}/${s.slug}`,
         },
       })),
     },
@@ -76,28 +78,5 @@ export function faqJsonLd(faqs: { question: string; answer: string }[]) {
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer },
     })),
-  };
-}
-
-export function articleJsonLd(
-  siteUrl: URL | string,
-  article: { title: string; description: string; slug: string; pubDate: Date; updatedDate?: Date }
-) {
-  const base = siteUrl.toString().replace(/\/$/, "");
-  return {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.description,
-    url: `${base}/insights/${article.slug}`,
-    datePublished: article.pubDate.toISOString(),
-    dateModified: (article.updatedDate ?? article.pubDate).toISOString(),
-    author: { "@type": "Organization", name: firm.name },
-    publisher: {
-      "@type": "Organization",
-      name: firm.name,
-      logo: { "@type": "ImageObject", url: `${base}/logo.svg` },
-    },
-    mainEntityOfPage: `${base}/insights/${article.slug}`,
   };
 }

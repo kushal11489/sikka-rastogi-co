@@ -18,14 +18,14 @@ const jsonLd = breadcrumbJsonLd(Astro.site!, [
 >
   <Header />
   <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "About Us", path: "/about" }]} />
-  <main>
+  <main id="main-content">
     <section class="section">
       <div class="container">
         <div class="badge mb-4">About Us</div>
         <h1 class="h1 mb-4">A Gurugram-based CA firm built on trust and clarity.</h1>
         <p class="lead max-w-3xl">
           {firm.name} is a Chartered Accountancy firm based in {firm.address}, providing
-          audit, tax, GST, company compliance, accounting and advisory services to individuals,
+          audit, tax, GST, company compliance, Virtual CFO, NRI/FEMA and estate advisory services to individuals,
           professionals, startups and businesses.
         </p>
       </div>
@@ -44,9 +44,9 @@ const jsonLd = breadcrumbJsonLd(Astro.site!, [
         <div class="card">
           <h2 class="text-xl font-semibold mb-2">Who We Work With</h2>
           <p class="text-slate-700">
-            Our clients range from individuals and NRIs to professionals, startups, MSMEs and
-            established businesses across sectors. [Add specific industries, sectors or notable
-            client segments the firm serves.]
+            Our clients span salaried professionals, Non-Resident Indians (NRIs) across the globe,
+            growth-stage startups, MSMEs, family-owned businesses, Indian subsidiaries of overseas
+            companies, and charitable trusts &amp; NGOs across Gurugram, Delhi NCR and pan-India.
           </p>
         </div>
       </div>

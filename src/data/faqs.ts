@@ -2,32 +2,32 @@ export const generalFaqs = [
   {
     question: "What services does Sikka Rastogi & Company offer?",
     answer:
-      "We offer the full range of Chartered Accountancy services: statutory and tax audit, income tax filing and advisory, GST registration and compliance, company and LLP incorporation, ROC compliance, accounting and bookkeeping, payroll processing, NRI taxation, and business advisory. See our Services page for details on each.",
+      "We offer end-to-end Chartered Accountancy services across 10 practice areas: Startup & Company Registration, Statutory & NGO Registrations (RERA, 12AB/80G, Darpan, Udyam, DSC), GST, Income Tax & TDS, MCA/ROC Compliance, Virtual CFO & MIS Reporting, NRI/FEMA Compliance, Estate Planning & Succession, Valuation, Net Worth Certification and Online CA Consultations.",
   },
   {
     question: "Do you work with clients outside Gurugram?",
     answer:
-      "Yes. While our office is based in Sector 65, Gurugram, we work with clients across Delhi NCR and remotely with clients across India, including NRI clients abroad.",
+      "Yes. While our office is based in Sector 65, Gurugram, we work with clients across Delhi NCR and remotely with businesses and individuals across India, as well as NRI clients worldwide.",
   },
   {
     question: "Can you help with GST registration and monthly GST filing?",
     answer:
-      "Yes — GST registration, amendments, and monthly, quarterly and annual GST return filing are among our core services, along with input tax credit reconciliation and GST audit support.",
+      "Yes — GST registration, LUT filings, amendments, revocations, monthly/quarterly GSTR-1 & GSTR-3B return filing with GSTR-2B reconciliation, annual GSTR-9/9C and GST notice representation are among our core services.",
   },
   {
     question: "Do you handle income tax filing for individuals as well as businesses?",
     answer:
-      "Yes, we file income tax returns for individuals, professionals, partnership firms, LLPs and companies, along with tax planning, TDS compliance, and representation in assessments or appeals where needed.",
+      "Yes, we file income tax returns for salaried individuals, NRIs, professionals, proprietors, partnership firms, LLPs, companies and charitable trusts, along with TDS returns, Form 15CA/15CB and notice representation.",
   },
   {
-    question: "I'm an NRI — can you help with property sale TDS and tax filing?",
+    question: "I'm an NRI — can you help with property sale TDS, Form 13 and repatriation?",
     answer:
-      "Yes, NRI taxation is one of our focus areas, including income tax return filing, TDS on property sale transactions (Form 15CA/15CB), DTAA advisory, and repatriation/FEMA compliance support.",
+      "Yes, NRI/FEMA compliance is a dedicated focus area — covering Lower Deduction Certificates (Form 13), property sale capital gains & ITR-2 filing, Form 15CA/15CB (Form 145/146), USD 1 million repatriation, GIFT City investments, PIS and NRI notice handling.",
   },
   {
-    question: "How do I get started?",
+    question: "How do I book an Online CA Consultation or get started?",
     answer:
-      "Reach out through our Contact page by phone, WhatsApp, email or the enquiry form. A partner will typically respond within one business day to understand your requirement and next steps.",
+      "You can book a focused 30-minute Online CA Consultation (₹2,000) or reach out via our Contact page, phone, WhatsApp or email. A partner typically responds within one business day.",
   },
 ];
 

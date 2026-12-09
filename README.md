@@ -14,13 +14,9 @@ npm run preview   # preview the production build locally
 
 ## Structure
 
-- `src/pages` — routes (`/`, `/about`, `/services`, `/team`, `/insights`, `/forms-and-formats`, `/contact`, `/privacy`, `/terms`)
-- `src/content/blog` — Insights articles (Markdown, via Astro Content Collections)
-- `src/data/site.ts` — firm details, services, partners (single source of truth)
-- `src/data/formsAndFormats.ts` — Forms & Formats page content: categories (Income Tax, GST,
-  Company Law, FEMA, Trust, Others), each with checklist items and optional file downloads.
-  To add a downloadable format: drop the file in `public/downloads/<category>/<file>`, then add
-  a `{ label, url: "/downloads/<category>/<file>" }` entry to that item's `downloads` array.
+- `src/pages` — routes (`/`, `/about`, `/services`, `/team`, `/contact`, `/online-ca-consultation`, `/net-worth-certificate`, `/privacy`, `/terms`, plus dynamic category & service pages via `[slug].astro`)
+- `src/data/catalog` — structured service catalog across 10 practice areas (Startup, Registrations, GST, Income Tax, MCA, Virtual CFO, NRI/FEMA Compliance, Estate Planning/Succession, Consultation, Others)
+- `src/data/site.ts` — firm details, contact info and partner profiles (single source of truth)
 - `src/components`, `src/layouts` — shared UI
 
 ## Remaining TODOs
@@ -29,7 +25,7 @@ npm run preview   # preview the production build locally
 - [ ] Net Worth Certificate form: deploy `tools/apps-script/net-worth-certificate.gs` as a Google Apps Script Web App (setup steps are in that file's header comment), then set `APPS_SCRIPT_URL` locally (`.env`) and as a GitHub Actions secret (see below)
 - [ ] Document generation: fill in `FIRM_FRN` and each partner's real `membershipNo` at the top of `tools/apps-script/DocumentGeneration.gs` before generating any real certificate
 - [ ] Replace `public/logo.svg`, `public/favicon.svg`, `public/og-image.png` with the firm's real logo once designed
-- [ ] Add partner photos (currently initials-only avatars in `PartnerCard.astro`)
+- [x] Add partner photos (`public/partners/vaishali.jpeg` and `public/partners/kopal.jpeg`)
 - [ ] Have a partner review site copy against current ICAI advertisement guidelines before publishing
 
 ## Net Worth Certificate form backend
