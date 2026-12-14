@@ -38,9 +38,22 @@ import { firm } from "../data/site";
         ))}
         <li class="flex items-start gap-2">
           <Icon name="map-pin" class="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-bright" />
-          <span>{firm.address}</span>
+          <a class="text-slate-300 hover:text-accent-bright" href={firm.mapsLink} target="_blank" rel="noopener noreferrer">
+            {firm.address}
+          </a>
         </li>
       </ul>
+      {firm.linkedin && (
+        <a
+          href={firm.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-4 inline-flex items-center gap-2 text-xs font-medium text-slate-300 hover:text-accent-bright"
+        >
+          <span>Follow us on LinkedIn</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      )}
     </div>
     <div>
       <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-white">Legal</h3>

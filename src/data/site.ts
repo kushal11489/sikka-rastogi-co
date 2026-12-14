@@ -2,7 +2,9 @@ export const firm = {
   name: "Sikka Rastogi & Company",
   shortName: "Sikka Rastogi & Co.",
   tagline: "Chartered Accountants",
-  address: "Sector 65, Gurugram, Haryana",
+  address: "Emaar Floors Premier, T 30-201, Sector 65, Gurugram, Haryana 122101",
+  streetAddress: "Emaar Floors Premier, T 30-201, Sector 65",
+  postalCode: "122101",
   phones: [
     { display: "+91 95820 61873", href: "+919582061873" },
     { display: "+91 98991 60534", href: "+919899160534" },
@@ -10,15 +12,16 @@ export const firm = {
   email: "sikkarastogicompany@gmail.com",
   whatsapp: "https://wa.me/919582061873",
   mapsEmbedSrc:
-    "https://maps.google.com/maps?q=Sector%2065%2C%20Gurugram%2C%20Haryana&t=&z=14&ie=UTF8&iwloc=&output=embed",
-  mapsLink: "https://maps.google.com/?q=Sector+65,+Gurugram,+Haryana",
-  // Approximate coordinates for Sector 65, Gurugram — replace with the
-  // exact office location (e.g. from Google Maps "share pin") once finalised.
-  geo: { latitude: 28.4020, longitude: 77.0930 },
-  // Placeholder hours — confirm actual working days/hours before launch.
-  openingHours: ["Mo-Fr 10:00-18:00", "Sa 10:00-14:00"],
-  // Add real social profile URLs as they're created; remove entries with none.
-  sameAs: [] as string[],
+    "https://maps.google.com/maps?q=28.3977003,77.0706724&t=&z=16&ie=UTF8&iwloc=&output=embed",
+  mapsLink: "https://share.google/qo7mAhCDXuSVMxSeA",
+  geo: { latitude: 28.3977003, longitude: 77.0706724 },
+  openingHours: ["Mo-Sa 10:00-18:00"],
+  openingHoursDisplay: "Mon–Sat: 10:00 AM – 6:00 PM (Sun: Closed)",
+  linkedin: "https://www.linkedin.com/company/sikka-rastogi-company/",
+  sameAs: [
+    "https://share.google/qo7mAhCDXuSVMxSeA",
+    "https://www.linkedin.com/company/sikka-rastogi-company/",
+  ] as string[],
 };
 
 export type Service = {

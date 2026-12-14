@@ -21,7 +21,7 @@ npm run preview   # preview the production build locally
 
 ## Remaining TODOs
 
-- [ ] Contact form: replace `YOUR_FORM_ID` in `src/components/Contact.astro` with a real [Formspree](https://formspree.io) form ID, or remove the form and rely on the phone/email/WhatsApp links
+- [x] Contact form: configured Formspree endpoint (`https://formspree.io/f/xljnbylj`) in `src/components/Contact.astro`
 - [ ] Net Worth Certificate form: deploy `tools/apps-script/net-worth-certificate.gs` as a Google Apps Script Web App (setup steps are in that file's header comment), then set `APPS_SCRIPT_URL` locally (`.env`) and as a GitHub Actions secret (see below)
 - [ ] Document generation: fill in `FIRM_FRN` and each partner's real `membershipNo` at the top of `tools/apps-script/DocumentGeneration.gs` before generating any real certificate
 - [ ] Replace `public/logo.svg`, `public/favicon.svg`, `public/og-image.png` with the firm's real logo once designed

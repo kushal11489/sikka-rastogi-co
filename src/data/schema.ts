@@ -16,9 +16,10 @@ export function organizationJsonLd(siteUrl: URL | string) {
       "Chartered Accountancy firm in Sector 65, Gurugram offering startup incorporation, GST, income tax, MCA/ROC compliance, Virtual CFO, NRI/FEMA advisory, estate planning, valuation and Net Worth Certification.",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Sector 65",
+      streetAddress: firm.streetAddress,
       addressLocality: "Gurugram",
       addressRegion: "Haryana",
+      postalCode: firm.postalCode,
       addressCountry: "IN",
     },
     geo: {
@@ -26,9 +27,16 @@ export function organizationJsonLd(siteUrl: URL | string) {
       latitude: firm.geo.latitude,
       longitude: firm.geo.longitude,
     },
+    hasMap: firm.mapsLink,
     telephone: firm.phones.map((p) => p.href),
     email: firm.email,
-    areaServed: ["Gurugram", "Delhi NCR", "India"],
+    areaServed: [
+      "Sector 65, Gurugram",
+      "Golf Course Extension Road, Gurugram",
+      "Gurugram",
+      "Delhi NCR",
+      "India",
+    ],
     openingHours: firm.openingHours,
     ...(firm.sameAs.length ? { sameAs: firm.sameAs } : {}),
     founder: partners.map((p) => ({
