@@ -10,19 +10,19 @@ import { breadcrumbJsonLd, faqJsonLd } from "../data/schema";
 
 const breadcrumbItems = [
   { name: "Home", path: "/" },
-  { name: "Consultation", path: "/consultation" },
-  { name: "Online CA Consultation", path: "/online-ca-consultation" },
+  { name: "Consultation", path: "/consultation/" },
+  { name: "Online CA Consultation", path: "/online-ca-consultation/" },
 ];
 
 const consultationTypes = [
-  { title: "Tax Planning & Direct Tax Advisory", href: "/income-tax" },
-  { title: "GST Registration & Return Filing Consultation", href: "/gst" },
-  { title: "Business Registration & Startup Advisory", href: "/startup" },
-  { title: "Income Tax Return (ITR) Filing Consultation", href: "/income-tax-filing" },
-  { title: "TDS Compliance & Form 13 Advisory", href: "/tds-return-filing" },
-  { title: "Bookkeeping, Accounting & Virtual CFO", href: "/virtual-cfo" },
-  { title: "NRI Taxation, Repatriation & FEMA Advisory", href: "/nri-fema-compliance" },
-  { title: "Company Incorporation & MCA Compliance", href: "/mca-services" },
+  { title: "Tax Planning & Direct Tax Advisory", href: "/income-tax/" },
+  { title: "GST Registration & Return Filing Consultation", href: "/gst/" },
+  { title: "Business Registration & Startup Advisory", href: "/startup/" },
+  { title: "Income Tax Return (ITR) Filing Consultation", href: "/income-tax-filing/" },
+  { title: "TDS Compliance & Form 13 Advisory", href: "/tds-return-filing/" },
+  { title: "Bookkeeping, Accounting & Virtual CFO", href: "/virtual-cfo/" },
+  { title: "NRI Taxation, Repatriation & FEMA Advisory", href: "/nri-fema-compliance/" },
+  { title: "Company Incorporation & MCA Compliance", href: "/mca-services/" },
 ];
 
 const keyBenefits = [
@@ -91,7 +91,7 @@ const howItWorks = [
 const coverageAreas = [
   {
     title: "Income Tax Advisory Covered Online",
-    href: "/income-tax",
+    href: "/income-tax/",
     linkLabel: "Explore Income Tax Services",
     points: [
       "ITR filing strategy for salaried individuals, freelancers, firms and companies",
@@ -104,7 +104,7 @@ const coverageAreas = [
   },
   {
     title: "Startup & Business Incorporation Guidance",
-    href: "/startup",
+    href: "/startup/",
     linkLabel: "Explore Startup Services",
     points: [
       "Choosing between Proprietorship, Partnership, OPC, LLP and Private Limited Company",
@@ -116,7 +116,7 @@ const coverageAreas = [
   },
   {
     title: "TDS & GST Compliance Consultation",
-    href: "/gst",
+    href: "/gst/",
     linkLabel: "Explore GST & TDS Services",
     points: [
       "GST registration triggers, Composition vs Regular scheme and HSN/SAC classification",
@@ -128,7 +128,7 @@ const coverageAreas = [
   },
   {
     title: "Bookkeeping, Virtual CFO & NRI / FEMA Advisory",
-    href: "/nri-fema-compliance",
+    href: "/nri-fema-compliance/",
     linkLabel: "Explore NRI/FEMA & Virtual CFO",
     points: [
       "Accounting software setup, monthly close discipline and MIS reporting design",
@@ -182,7 +182,7 @@ const serviceSchema = {
   description:
     "One-on-one online Chartered Accountant consultation for Income Tax, GST, Startup setup, MCA, Bookkeeping, Virtual CFO and NRI/FEMA advisory at ₹2,000 for 30 minutes.",
   serviceType: "Chartered Accountant Consultation",
-  url: `${baseUrl}/online-ca-consultation`,
+  url: `${baseUrl}/online-ca-consultation/`,
   provider: {
     "@type": "AccountingService",
     name: firm.name,
@@ -220,7 +220,7 @@ const whatsappHref = `${firm.whatsapp}?text=${encodeURIComponent(
     {/* Hero Section */}
     <section class="border-b border-slate-200 bg-white py-12 md:py-16">
       <div class="container">
-        <a href="/consultation" class="badge mb-4 no-underline transition hover:bg-accent/20">
+        <a href="/consultation/" class="badge mb-4 no-underline transition hover:bg-accent/20">
           Online CA Consultation
         </a>
         <h1 class="h1 mb-4 max-w-4xl text-navy">
@@ -429,7 +429,7 @@ const whatsappHref = `${firm.whatsapp}?text=${encodeURIComponent(
             </ul>
 
             <div class="mt-5 flex flex-col gap-3">
-              <a href="/contact" class="btn btn-primary w-full no-underline text-sm">
+              <a href="/contact/" class="btn btn-primary w-full no-underline text-sm">
                 Book a consultation
               </a>
               <a

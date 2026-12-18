@@ -10,7 +10,7 @@ const { items } = Astro.props as { items: { name: string; path: string }[] };
           {i === items.length - 1 ? (
             <span class="text-navy" aria-current="page">{item.name}</span>
           ) : (
-            <a href={item.path} class="hover:text-accent">{item.name}</a>
+            <a href={item.path === "/" ? "/" : item.path.endsWith("/") ? item.path : `${item.path}/`} class="hover:text-accent">{item.name}</a>
           )}
         </li>
       ))}

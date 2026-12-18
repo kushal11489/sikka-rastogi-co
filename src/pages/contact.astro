@@ -7,7 +7,7 @@ import Contact from "../components/Contact.astro";
 import { firm } from "../data/site";
 import { breadcrumbJsonLd } from "../data/schema";
 
-const breadcrumbItems = [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }];
+const breadcrumbItems = [{ name: "Home", path: "/" }, { name: "Contact", path: "/contact/" }];
 const jsonLd = breadcrumbJsonLd(Astro.site!, breadcrumbItems);
 ---
 <BaseLayout

@@ -56,7 +56,7 @@ export function organizationJsonLd(siteUrl: URL | string) {
           "@type": "Service",
           name: s.title,
           description: s.tagline,
-          url: `${base}/${s.slug}`,
+          url: `${base}/${s.slug}/`,
         },
       })),
     },
@@ -68,12 +68,15 @@ export function breadcrumbJsonLd(siteUrl: URL | string, items: { name: string; p
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: item.name,
-      item: base + item.path,
-    })),
+    itemListElement: items.map((item, i) => {
+      const normalized = item.path === "/" ? "/" : item.path.endsWith("/") ? item.path : `${item.path}/`;
+      return {
+        "@type": "ListItem",
+        position: i + 1,
+        name: item.name,
+        item: base + normalized,
+      };
+    }),
   };
 }
 

@@ -36,14 +36,14 @@ const solutionCards = catalogCategories.map((cat) => {
 });
 
 const quickHubLinks = [
-  { label: "Startup & Incorporation", href: "/startup", icon: "company-registration" },
-  { label: "GST Compliance", href: "/gst", icon: "gst" },
-  { label: "Income Tax & TDS", href: "/income-tax", icon: "income-tax" },
-  { label: "MCA & ROC Filings", href: "/mca-services", icon: "audit-assurance" },
-  { label: "Virtual CFO", href: "/virtual-cfo", icon: "business-advisory" },
-  { label: "NRI & FEMA Compliance", href: "/nri-fema-compliance", icon: "nri-taxation" },
-  { label: "Estate & Succession", href: "/estate-planning-succession", icon: "net-worth-certificate" },
-  { label: "Net Worth Certificate", href: "/net-worth-certificate", icon: "net-worth-certificate" },
+  { label: "Startup & Incorporation", href: "/startup/", icon: "company-registration" },
+  { label: "GST Compliance", href: "/gst/", icon: "gst" },
+  { label: "Income Tax & TDS", href: "/income-tax/", icon: "income-tax" },
+  { label: "MCA & ROC Filings", href: "/mca-services/", icon: "audit-assurance" },
+  { label: "Virtual CFO", href: "/virtual-cfo/", icon: "business-advisory" },
+  { label: "NRI & FEMA Compliance", href: "/nri-fema-compliance/", icon: "nri-taxation" },
+  { label: "Estate & Succession", href: "/estate-planning-succession/", icon: "net-worth-certificate" },
+  { label: "Net Worth Certificate", href: "/net-worth-certificate/", icon: "net-worth-certificate" },
 ];
 
 const processSteps = [
@@ -87,7 +87,7 @@ const processSteps = [
               From incorporation to taxation, MCA compliance, Virtual CFO and NRI/FEMA advisory — end-to-end support at every stage of your journey.
             </p>
           </div>
-          <a href="/services" class="btn btn-primary no-underline whitespace-nowrap self-start md:self-auto">
+          <a href="/services/" class="btn btn-primary no-underline whitespace-nowrap self-start md:self-auto">
             Explore all services
           </a>
         </div>
@@ -106,7 +106,7 @@ const processSteps = [
                 </div>
 
                 <h3 class="text-xl font-semibold text-navy">
-                  <a href={`/${cat.slug}`} class="no-underline transition group-hover:text-accent">
+                  <a href={`/${cat.slug}/`} class="no-underline transition group-hover:text-accent">
                     {cat.label}
                   </a>
                 </h3>
@@ -116,7 +116,7 @@ const processSteps = [
                   {cat.featuredLinks.map((item) => (
                     <li>
                       <a
-                        href={`/${item.slug}`}
+                        href={`/${item.slug}/`}
                         class="flex items-center justify-between rounded-lg px-2 py-1 text-slate-700 no-underline transition hover:bg-paper hover:text-accent"
                       >
                         <span class="truncate">{item.title}</span>
@@ -129,7 +129,7 @@ const processSteps = [
 
               <div class="mt-5 border-t border-slate-100 pt-4">
                 <a
-                  href={`/${cat.slug}`}
+                  href={`/${cat.slug}/`}
                   class="inline-flex items-center gap-1.5 text-sm font-semibold text-navy no-underline transition hover:text-accent"
                 >
                   <span>Learn more</span>
@@ -162,8 +162,8 @@ const processSteps = [
             and personal accountability to every filing.
           </p>
           <div class="mt-6 flex flex-wrap gap-3">
-            <a href="/contact" class="btn btn-primary no-underline">Book a consultation</a>
-            <a href="/about" class="btn btn-outline no-underline">About the firm</a>
+            <a href="/contact/" class="btn btn-primary no-underline">Book a consultation</a>
+            <a href="/about/" class="btn btn-outline no-underline">About the firm</a>
           </div>
         </div>
 
@@ -239,7 +239,7 @@ const processSteps = [
           </div>
           <div class="mt-6 flex flex-wrap gap-3 md:mt-0 md:flex-shrink-0">
             <a
-              href="/contact"
+              href="/contact/"
               class="btn bg-accent text-white hover:bg-[#735200] no-underline whitespace-nowrap"
             >
               Book a consultation

@@ -7,7 +7,7 @@ import { firm } from "../data/site";
 import { catalogCategories, allCatalogServices, getServicesByCategory } from "../data/catalog";
 import { breadcrumbJsonLd } from "../data/schema";
 
-const breadcrumbItems = [{ name: "Home", path: "/" }, { name: "Services", path: "/services" }];
+const breadcrumbItems = [{ name: "Home", path: "/" }, { name: "Services", path: "/services/" }];
 const jsonLd = breadcrumbJsonLd(Astro.site!, breadcrumbItems);
 
 const categorizedServices = catalogCategories.map((cat) => ({
@@ -57,7 +57,7 @@ const categorizedServices = catalogCategories.map((cat) => ({
               <p class="mt-2 text-slate-600">{cat.description}</p>
             </div>
             <a
-              href={`/${cat.slug}`}
+              href={`/${cat.slug}/`}
               class="text-sm font-semibold text-accent no-underline hover:underline whitespace-nowrap"
             >
               View {cat.label} overview &rarr;
@@ -67,7 +67,7 @@ const categorizedServices = catalogCategories.map((cat) => ({
           <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {cat.items.map((s) => (
               <a
-                href={`/${s.slug}`}
+                href={`/${s.slug}/`}
                 class="card card-hover group flex h-full flex-col justify-between border-slate-200 no-underline"
               >
                 <div>
@@ -98,7 +98,7 @@ const categorizedServices = catalogCategories.map((cat) => ({
               For visa, bank loan, GIFT City investment, tender or immigration — submit your asset &amp; liability details online.
             </p>
           </div>
-          <a href="/net-worth-certificate" class="btn btn-outline no-underline whitespace-nowrap">
+          <a href="/net-worth-certificate/" class="btn btn-outline no-underline whitespace-nowrap">
             Fill Details Form
           </a>
         </div>
@@ -108,7 +108,7 @@ const categorizedServices = catalogCategories.map((cat) => ({
             <h2 class="text-2xl font-semibold text-navy">Not sure which service you need?</h2>
             <p class="mt-2 text-slate-700">Tell us about your situation and we'll point you in the right direction.</p>
           </div>
-          <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Book a consultation</a>
+          <a href="/contact/" class="btn btn-primary no-underline whitespace-nowrap">Book a consultation</a>
         </div>
       </div>
     </section>

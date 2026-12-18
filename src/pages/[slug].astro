@@ -80,7 +80,7 @@ if (props.pageType === "category") {
   pageDescription = trimMeta(props.category.description);
   breadcrumbItems = [
     { name: "Home", path: "/" },
-    { name: props.category.label, path: `/${props.category.slug}` },
+    { name: props.category.label, path: `/${props.category.slug}/` },
   ];
   jsonLd = [
     breadcrumbJsonLd(siteUrl, breadcrumbItems),
@@ -91,8 +91,8 @@ if (props.pageType === "category") {
   pageDescription = trimMeta(props.service.tagline);
   breadcrumbItems = [
     { name: "Home", path: "/" },
-    { name: props.category.label, path: `/${props.category.slug}` },
-    { name: props.service.title, path: `/${props.service.slug}` },
+    { name: props.category.label, path: `/${props.category.slug}/` },
+    { name: props.service.title, path: `/${props.service.slug}/` },
   ];
   const serviceSchema = {
     "@context": "https://schema.org",
@@ -100,7 +100,7 @@ if (props.pageType === "category") {
     name: props.service.title,
     description: props.service.overview,
     serviceType: props.category.label,
-    url: `${baseUrl}/${props.service.slug}`,
+    url: `${baseUrl}/${props.service.slug}/`,
     provider: {
       "@type": "AccountingService",
       name: firm.name,
@@ -128,7 +128,7 @@ if (props.pageType === "category") {
           <h1 class="h1 mb-4 max-w-4xl">{props.category.heading}</h1>
           <p class="lead max-w-3xl">{props.category.description}</p>
           <div class="mt-8 flex flex-wrap gap-3">
-            <a href="/contact" class="btn btn-primary no-underline">Book a consultation</a>
+            <a href="/contact/" class="btn btn-primary no-underline">Book a consultation</a>
             <a
               href={`${firm.whatsapp}?text=${encodeURIComponent(`Hi ${firm.shortName}, I need assistance with ${props.category.label} services.`)}`}
               target="_blank"
@@ -156,7 +156,7 @@ if (props.pageType === "category") {
           <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {props.services.map((s) => (
               <a
-                href={`/${s.slug}`}
+                href={`/${s.slug}/`}
                 class="card card-hover group flex h-full flex-col justify-between border-slate-200 no-underline"
               >
                 <div>
@@ -188,7 +188,7 @@ if (props.pageType === "category") {
                 Speak with our Chartered Accountants in Gurugram or online for clear, tailored guidance.
               </p>
             </div>
-            <a href="/contact" class="btn btn-primary no-underline whitespace-nowrap">Book a consultation</a>
+            <a href="/contact/" class="btn btn-primary no-underline whitespace-nowrap">Book a consultation</a>
           </div>
         </div>
       </section>
@@ -198,7 +198,7 @@ if (props.pageType === "category") {
       <section class="border-b border-slate-200 bg-white py-12 md:py-16">
         <div class="container">
           <a
-            href={`/${props.category.slug}`}
+            href={`/${props.category.slug}/`}
             class="badge mb-4 no-underline transition hover:bg-accent/20"
           >
             {props.category.label}
